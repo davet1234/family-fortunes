@@ -265,7 +265,7 @@ function pub(){
  return o;
 }
 
-let view='home',peer=null,hconn=null,tvCode='',linkMsg='',tvLive=false,lastTry=0;
+let connStart=0,view='home',peer=null,hconn=null,tvCode='',linkMsg='',tvLive=false,lastTry=0;
 let code=LS.get('ff.code')||'';
 const PFX='xmas-eve-showdown-v1-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ';
 const linked=()=>!!(hconn&&hconn.open);
@@ -372,7 +372,7 @@ const same=(a,b)=>String(a).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()===St
 function isDup(i,t){const f=st.fast,c1=f.rows[i]&&f.rows[i][0];return f.p===1&&!!c1&&c1.t!=='No answer'&&same(c1.t,t)}
 const T=i=>esc(st.teams[i]?.name);
 function setConn(){
- const ok=linked(),c=$('h-conn');c.textContent=ok?'TV linked':'Not linked';c.className='conn'+(ok?' ok':'');
+ const ok=linked(),c=$('h-conn');c.textContent=ok?'TV linked':pending()?'Connecting…':'Not linked';c.className='conn'+(ok?' ok':'');
  const m=$('bw-msg');
  if(!gotFirst){if(tvCode&&tvLive){m.innerHTML='';m.append('On your phone, open the host controller and enter the code ');const b=document.createElement('b');b.textContent=tvCode;b.style.cssText='color:var(--gold);font-size:1.6em;letter-spacing:.15em';m.append(b)}else m.textContent=linkMsg||'Connecting…'}
  $('b-lag').textContent='Lost the host\u2019s phone – reconnecting… (code '+tvCode+')';
@@ -591,22 +591,28 @@ function startHost(){
   p.on('disconnected',()=>setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}},2000));
   p.on('error',e=>{
    const t=e&&e.type;
+   if(t==='peer-unavailable'){hconn=null;}
    if(t==='peer-unavailable')linkMsg='No TV found with code '+code+'. Check the code on the TV.';
    else if(['network','server-error','socket-error','socket-closed'].includes(t))linkMsg='Can\u2019t reach the connection service – retrying…';
    setConn();renderHost();
   });
  });
 }
+function pending(){return !!(hconn&&!hconn.open&&Date.now()-connStart<30000)}
 function connectTV(force){
  if(!peer||!peer.open||code.length!==4)return;
- if(!force&&Date.now()-lastTry<6000)return;lastTry=Date.now();
- try{hconn&&hconn.close()}catch(e){}
+ // let a connection that is still being set up finish: slower devices can take 10-20 seconds
+ if(!force&&(pending()||Date.now()-lastTry<2000))return;
+ lastTry=connStart=Date.now();
+ const old=hconn;
  const c=hconn=peer.connect(PFX+code,{reliable:true});
+ if(old)try{old.close()}catch(e){}
+ setConn();
  c.on('open',()=>{if(hconn!==c)return;linkMsg='';setConn();renderHost();send()});
- c.on('close',()=>{if(hconn===c){setConn();renderHost()}});
- c.on('error',()=>{if(hconn===c){setConn()}});
+ c.on('close',()=>{if(hconn===c){hconn=null;setConn();renderHost();setTimeout(()=>connectTV(false),500)}});
+ c.on('error',()=>{if(hconn===c){hconn=null;setConn()}});
 }
-setInterval(()=>{if(view==='host'&&!linked())connectTV(false)},3000);
+setInterval(()=>{if(view==='host'&&!linked())connectTV(false);if(view==='host')setConn()},2000);
 route();
 }
 </script>
