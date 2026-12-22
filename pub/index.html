@@ -329,8 +329,8 @@ setInterval(()=>{if(view==='host'){if(!linked())connectTV(false);setConn()}},200
 function linkNote(){const e=$('lk-n');if(e)e.textContent=linkMsg}
 
 
-/* ---------- music clips: kept on the quizmaster's phone and sent to the TV over the link, never put online ---------- */
-let pack=null,tvHave=null,tvPack=null,sending=false,clipMsg='';
+/* ---------- music clips: loaded on any phone, sent over the link and remembered by the TV, never put online ---------- */
+let pack=null,tvHave=null,tvPack=null,tvLab={},sending=false,clipMsg='';
 const IDB=f=>new Promise((ok,no)=>{const o=indexedDB.open('rr-clips',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('p','readwrite'),q=f(t.objectStore('p'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)}});
 const goodPack=p=>p&&p.v==='rrpack1'&&p.c&&typeof p.c==='object'&&Object.keys(p.c).length?p:null;
 IDB(s=>s.get('pack')).then(p=>{if(goodPack(p)){pack=p;renderHost();sendClips()}}).catch(()=>{});
@@ -341,24 +341,28 @@ async function loadPack(file){
  renderHost();sendClips();
 }
 const missing=()=>pack&&tvHave?Object.keys(pack.c).filter(k=>tvPack!==pack.id||!tvHave.includes(k)):[];
-const onTV=id=>!!(pack&&tvPack===pack.id&&tvHave&&tvHave.includes(id));
+const onTV=id=>!!(tvHave&&tvHave.includes(id)&&(!pack||tvPack===pack.id));
+const label=id=>pack?.c[id]?.l||tvLab[id]||id;
 function clipStat(){const e=$('cl-s');if(e)e.textContent=clipText()}
-function clipText(){const n=pack?Object.keys(pack.c).length:0;return clipMsg||(!pack?'Not loaded yet.':!linked()||!tvHave?`${n} clips on this phone. They\u2019ll go to the TV when it\u2019s linked.`:missing().length?`Sending to the TV: ${n-missing().length} of ${n}`:'All on the TV and ready to play.')}
+function clipText(){const n=pack?Object.keys(pack.c).length:0;return clipMsg||(!pack?(linked()&&tvHave&&tvHave.length?`The TV already has ${tvHave.length} clips. Nothing to load.`:'Not loaded on this device. If the TV has them already, just link to it.'):!linked()||!tvHave?`${n} clips on this phone. They\u2019ll go to the TV when it\u2019s linked.`:missing().length?`Sending to the TV: ${n-missing().length} of ${n}`:'All on the TV and ready to play.')}
 async function sendClips(){
  if(sending||!pack||!tvHave||!hconn||!hconn.open)return;sending=true;const c=hconn,wait=ms=>new Promise(r=>setTimeout(r,ms));
  try{for(const id of missing()){const k=pack.c[id],n=Math.ceil(k.d.length/12000);
   for(let i=0;i<n;i++){let w=0;while(c.dataChannel&&c.dataChannel.bufferedAmount>200000&&w++<2000)await wait(15);if(hconn!==c||!c.open)return;
-   c.send({v:'rrclip',p:pack.id,id,i,n,d:k.d.slice(i*12000,(i+1)*12000),len:k.len,dark:k.dark||null})}}}catch(e){}finally{sending=false}
+   c.send({v:'rrclip',p:pack.id,id,i,n,d:k.d.slice(i*12000,(i+1)*12000),len:k.len,dark:k.dark||null,l:k.l})}}}catch(e){}finally{sending=false}
 }
-function onHostData(m){if(!m||m.v!=='rrhave'||!Array.isArray(m.ids))return;const was=missing().length||!tvHave;tvHave=m.ids;tvPack=m.p;clipStat();if(was&&!missing().length)renderHost();if(missing().length)sendClips()}
+function onHostData(m){if(!m||m.v!=='rrhave'||!Array.isArray(m.ids))return;const was=!tvHave||missing().length||tvHave.length!==m.ids.length;tvHave=m.ids;tvPack=m.p;tvLab=m.l&&typeof m.l==='object'?m.l:{};clipStat();if(was&&!missing().length)renderHost();if(missing().length)sendClips()}
 /* TV end */
-let clips={},clipPack=null,part={};
-const have=c=>{try{c.send({v:'rrhave',p:clipPack,ids:Object.keys(clips)})}catch(e){}};
-function tvConn(c){let told=false;const hi=()=>{if(!told&&c.open){told=true;have(c)}};c.on('open',hi);hi();
- c.on('data',m=>{hi();if(!m||m.v!=='rrclip')return onState(m);
+let clips={},clipPack=null,part={},conns=[],keepT=0;
+IDB(s=>s.get('tv')).then(k=>{if(k&&k.c&&!clipPack){clipPack=k.p;clips=k.c;conns.forEach(have)}}).catch(()=>{});
+const keep=()=>{clearTimeout(keepT);keepT=setTimeout(()=>{const c={};Object.keys(clips).forEach(k=>{const {u,len,dark,l}=clips[k];c[k]={u,len,dark,l}});IDB(s=>s.put({p:clipPack,c},'tv')).catch(()=>{})},800)};
+function forget(){clearTimeout(keepT);clips={};clipPack=null;part={};IDB(s=>s.delete('tv')).catch(()=>{});conns.forEach(have)}
+const have=c=>{try{c.send({v:'rrhave',p:clipPack,ids:Object.keys(clips),l:Object.fromEntries(Object.entries(clips).map(([k,v])=>[k,v.l||k]))})}catch(e){}};
+function tvConn(c){let told=false;conns=conns.filter(x=>x.open);conns.push(c);const hi=()=>{if(!told&&c.open){told=true;have(c)}};c.on('open',hi);hi();
+ c.on('data',m=>{hi();if(m&&m.v==='rrclear')return forget();if(!m||m.v!=='rrclip')return onState(m);
   if(m.p!==clipPack){clipPack=m.p;clips={};part={}}
   if(m.i===0)part[m.id]=[];const b=part[m.id];if(!b||b.length!==m.i)return;b.push(m.d);
-  if(b.length===m.n){delete part[m.id];try{const t=atob(b.join('')),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);clips[m.id]={u,len:+m.len||10,dark:m.dark}}catch(e){}have(c)}})}
+  if(b.length===m.n){delete part[m.id];try{const t=atob(b.join('')),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);clips[m.id]={u,len:+m.len||10,dark:m.dark,l:String(m.l||m.id)};keep()}catch(e){}have(c)}})}
 /* ---------- sound ---------- */
 const S={c:null,bus:null,
  init(){try{this.c=this.c||new(window.AudioContext||window.webkitAudioContext)();this.c.resume&&this.c.resume()}catch(e){}},
@@ -425,11 +429,11 @@ function linkBox(always){
 }
 const roundBox=()=>`<div class="box"><label for="rs" style="margin-top:0">Jump to a round</label><select id="rs">${quiz.rounds.map((r,i)=>`<option value="${i}"${i===st.r?' selected':''}>${i+1}. ${esc(r.title)}</option>`).join('')}</select><div class="r"><button class="b pl" data-a="jump" data-c="1">Go to it</button><button class="b pl" data-a="title">Title screen</button></div></div>`;
 const timers=()=>`<div class="box"><h2>Timer</h2><div class="r" style="margin:0"><button class="b pl" data-a="tm" data-v="30">30 s</button><button class="b pl" data-a="tm" data-v="120">2 min</button><button class="b pl" data-a="tm" data-v="0">Stop</button></div></div>`;
-const tuneBox=(q,ans)=>{if(q.clip){const B=(id,c)=>`<button class="b ${c}" data-a="play" data-s="clip:${esc(id)}" ${onTV(id)?'':'disabled'}>${esc(pack?.c[id]?.l||id)}</button>`,all=[...q.clip,...(q.proper||[])];
+const tuneBox=(q,ans)=>{if(q.clip){const B=(id,c)=>`<button class="b ${c}" data-a="play" data-s="clip:${esc(id)}" ${onTV(id)?'':'disabled'}>${esc(label(id))}</button>`,all=[...q.clip,...(q.proper||[])];
  return (all.every(onTV)?'':`<p class="warn" style="margin:0 0 8px" id="cl-s">${esc(clipText())}</p>${pack?'':clipPick()}`)+`<div class="r">${ans?(q.proper||[]).map(id=>B(id,'')).join('').replace(/>([^<]+)</g,'>Play $1<')+q.clip.slice(0,1).map(id=>B(id,'pl').replace(/>[^<]+</,'>Broken version<')).join(''):q.clip.map(id=>B(id,'go2')).join('')}<button class="b pl" data-a="hush">Stop</button></div>`}const p=q.tune.split(' ');return `<div class="r">${ans?p.slice(1).map(t=>`<button class="b" data-a="play" data-s="plain ${esc(t)}">Play ${esc(NAMES[t])} properly</button>`).join(''):''}<button class="b ${ans?'pl':'go2'}" data-a="play" data-s="${esc(q.tune)}">${ans?'Broken version':'Play it'}</button><button class="b pl" data-a="hush">Stop</button></div>`};
 const clipPick=()=>`<label class="b go2" style="display:grid;place-items:center;margin:0 0 8px;cursor:pointer">${pack?'Load a different file':'Load the clips file'}<input id="cl-f" type="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;min-height:0;height:1px;padding:0"></label>`;
 const usesClips=()=>quiz.rounds.some((_,i)=>parse(quiz.rounds[i]).some(q=>q.clip));
-const clipBox=()=>room||!usesClips()?'':`<div class="box"><h2>Songs for the jukebox round</h2><p id="cl-s">${esc(clipText())}</p>${clipPick()}<p class="note" style="margin:0">They stay on this phone and go straight to the TV.</p></div>`;
+const clipBox=()=>room||!usesClips()?'':`<div class="box"><h2>Songs for the jukebox round</h2><p id="cl-s">${esc(clipText())}</p>${clipPick()}<p class="note" style="margin:0">The TV remembers them, so any phone or iPad can run the round once they\u2019re loaded.</p>${pack||(tvHave&&tvHave.length)?'<div class="r"><button class="b pl" data-a="wipe" data-c="1">Remove the clips from this device and the TV</button></div>':''}</div>`;
 function renderHost(){
  if(view!=='host')return;
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));setConn();
@@ -474,6 +478,7 @@ function act(a,d){
  case 'next':go(1);scrollTo(0,0);return;case 'back':go(-1);scrollTo(0,0);return;
  case 'play':st.play={id:uid(),s:d.s};return commit();
  case 'hush':st.play=null;return commit();
+ case 'wipe':pack=null;clipMsg='';IDB(s=>s.delete('pack')).catch(()=>{});try{hconn&&hconn.open&&hconn.send({v:'rrclear'})}catch(e){}return commit();
  case 'tm':st.timer=v?{id:uid(),s:v}:null;return commit();
  case 'joker':st.teams[v].joker=st.teams[v].joker===st.r?null:st.r;return commit(st.teams[v].joker!=null?'answer':null);
  case 'jump':st.r=+$('rs').value;st.p=0;st.mode='round';st.play=null;st.timer=null;commit('intro');scrollTo(0,0);return;
