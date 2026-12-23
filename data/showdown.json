@@ -1,5 +1,456 @@
 {
- "id": "",
+ "id": "2026-12-23T18:53:10.398Z",
  "game": "showdown",
- "quiz": null
+ "quiz": {
+  "rounds": [
+   {
+    "q": "Name something people pretend to like on Christmas Day",
+    "mult": 1,
+    "a": [
+     {
+      "t": "A bad present",
+      "p": 38
+     },
+     {
+      "t": "Sprouts",
+      "p": 22
+     },
+     {
+      "t": "Christmas pudding",
+      "p": 13
+     },
+     {
+      "t": "The in-laws",
+      "p": 11
+     },
+     {
+      "t": "Party games",
+      "p": 9
+     },
+     {
+      "t": "Their new jumper",
+      "p": 5
+     }
+    ]
+   },
+   {
+    "q": "Name an item you might leave for Father Christmas on Christmas Eve",
+    "mult": 1,
+    "a": [
+     {
+      "t": "Mince Pie",
+      "p": 31
+     },
+     {
+      "t": "Glass of milk",
+      "p": 26
+     },
+     {
+      "t": "Sherry",
+      "p": 16
+     },
+     {
+      "t": "Cookies",
+      "p": 11
+     },
+     {
+      "t": "Carrot for reindeer",
+      "p": 8
+     },
+     {
+      "t": "Gaviscon",
+      "p": 6
+     }
+    ]
+   },
+   {
+    "q": "Name a clothing item you’d find in Santa’s closet",
+    "mult": 1,
+    "a": [
+     {
+      "t": "Hat",
+      "p": 29
+     },
+     {
+      "t": "Boots",
+      "p": 24
+     },
+     {
+      "t": "Belt",
+      "p": 17
+     },
+     {
+      "t": "Red jacket",
+      "p": 12
+     },
+     {
+      "t": "Red trousers",
+      "p": 9
+     },
+     {
+      "t": "Braces",
+      "p": 6
+     },
+     {
+      "t": "Scarf",
+      "p": 2
+     }
+    ]
+   },
+   {
+    "q": "Name something commonly hung on a Christmas tree",
+    "mult": 1,
+    "a": [
+     {
+      "t": "Baubles",
+      "p": 39
+     },
+     {
+      "t": "Lights",
+      "p": 21
+     },
+     {
+      "t": "Tinsel",
+      "p": 17
+     },
+     {
+      "t": "Star/Angel",
+      "p": 10
+     },
+     {
+      "t": "Chocolate Decorations",
+      "p": 9
+     },
+     {
+      "t": "Candy Canes",
+      "p": 2
+     }
+    ]
+   },
+   {
+    "q": "Name a popular winter beverage",
+    "mult": 1,
+    "a": [
+     {
+      "t": "Mulled Wine",
+      "p": 40
+     },
+     {
+      "t": "Egg Nog",
+      "p": 25
+     },
+     {
+      "t": "Hot Chocolate",
+      "p": 13
+     },
+     {
+      "t": "Baileys",
+      "p": 11
+     },
+     {
+      "t": "Bucks Fizz",
+      "p": 6
+     },
+     {
+      "t": "Snowball",
+      "p": 4
+     }
+    ]
+   },
+   {
+    "q": "Name something people do on Boxing Day",
+    "mult": 1,
+    "a": [
+     {
+      "t": "Eat",
+      "p": 28
+     },
+     {
+      "t": "Shop",
+      "p": 22
+     },
+     {
+      "t": "Sleep/Relax",
+      "p": 17
+     },
+     {
+      "t": "Watch TV/Films",
+      "p": 14
+     },
+     {
+      "t": "See family",
+      "p": 10
+     },
+     {
+      "t": "Pub",
+      "p": 7
+     }
+    ]
+   },
+   {
+    "q": "Name a present that would start an argument",
+    "mult": 1,
+    "a": [
+     {
+      "t": "A vacuum cleaner",
+      "p": 30
+     },
+     {
+      "t": "A gym membership",
+      "p": 24
+     },
+     {
+      "t": "An iron",
+      "p": 15
+     },
+     {
+      "t": "Wrinkle cream",
+      "p": 13
+     },
+     {
+      "t": "Nothing at all",
+      "p": 10
+     },
+     {
+      "t": "Socks",
+      "p": 6
+     }
+    ]
+   },
+   {
+    "q": "Name something people do in the last five minutes before guests arrive",
+    "mult": 2,
+    "a": [
+     {
+      "t": "Hide the mess",
+      "p": 36
+     },
+     {
+      "t": "Get dressed",
+      "p": 20
+     },
+     {
+      "t": "Check the food",
+      "p": 14
+     },
+     {
+      "t": "Have a drink",
+      "p": 13
+     },
+     {
+      "t": "Argue",
+      "p": 9
+     },
+     {
+      "t": "Light a candle",
+      "p": 5
+     }
+    ]
+   },
+   {
+    "q": "Name something you hear every single Christmas",
+    "mult": 2,
+    "a": [
+     {
+      "t": "“I’m stuffed”",
+      "p": 33
+     },
+     {
+      "t": "“You shouldn’t have”",
+      "p": 19
+     },
+     {
+      "t": "“Cup of tea, anyone?”",
+      "p": 16
+     },
+     {
+      "t": "“Keep the receipt”",
+      "p": 12
+     },
+     {
+      "t": "“Is it snowing?”",
+      "p": 9
+     },
+     {
+      "t": "“Who farted?”",
+      "p": 7
+     }
+    ]
+   },
+   {
+    "q": "Name a Christmas job that nobody wants",
+    "mult": 3,
+    "a": [
+     {
+      "t": "Washing up",
+      "p": 38
+     },
+     {
+      "t": "Peeling the potatoes",
+      "p": 19
+     },
+     {
+      "t": "Taking the tree down",
+      "p": 15
+     },
+     {
+      "t": "Building the toys",
+      "p": 11
+     },
+     {
+      "t": "Taking the bins out",
+      "p": 8
+     },
+     {
+      "t": "Being the driver",
+      "p": 6
+     }
+    ]
+   }
+  ],
+  "fast": [
+   {
+    "q": "Name one of Santa’s reindeer other than Rudolph",
+    "mult": 1,
+    "a": [
+     {
+      "t": "Dasher",
+      "p": 30
+     },
+     {
+      "t": "Dancer",
+      "p": 27
+     },
+     {
+      "t": "Prancer",
+      "p": 20
+     },
+     {
+      "t": "Blitzen",
+      "p": 10
+     },
+     {
+      "t": "Vixen",
+      "p": 7
+     },
+     {
+      "t": "Comet",
+      "p": 5
+     }
+    ]
+   },
+   {
+    "q": "Name something you would find on a traditional British Christmas dinner plate",
+    "mult": 1,
+    "a": [
+     {
+      "t": "Roast potatoes",
+      "p": 34
+     },
+     {
+      "t": "Turkey",
+      "p": 21
+     },
+     {
+      "t": "Pigs in Blankets",
+      "p": 16
+     },
+     {
+      "t": "Brussel Sprouts",
+      "p": 12
+     },
+     {
+      "t": "Stuffing",
+      "p": 8
+     },
+     {
+      "t": "Gravy",
+      "p": 6
+     }
+    ]
+   },
+   {
+    "q": "Name something you would find in a Christmas Cracker",
+    "mult": 1,
+    "a": [
+     {
+      "t": "Paper hat",
+      "p": 42
+     },
+     {
+      "t": "Joke",
+      "p": 32
+     },
+     {
+      "t": "Novelty Gift",
+      "p": 12
+     },
+     {
+      "t": "The snap",
+      "p": 9
+     },
+     {
+      "t": "Fortune telling fish",
+      "p": 3
+     }
+    ]
+   },
+   {
+    "q": "Name a smell that means Christmas",
+    "mult": 1,
+    "a": [
+     {
+      "t": "Turkey",
+      "p": 29
+     },
+     {
+      "t": "The tree",
+      "p": 26
+     },
+     {
+      "t": "Cinnamon",
+      "p": 18
+     },
+     {
+      "t": "Mulled wine",
+      "p": 14
+     },
+     {
+      "t": "Oranges",
+      "p": 8
+     }
+    ]
+   },
+   {
+    "q": "Name something you run out of over Christmas",
+    "mult": 1,
+    "a": [
+     {
+      "t": "Milk",
+      "p": 28
+     },
+     {
+      "t": "Batteries",
+      "p": 21
+     },
+     {
+      "t": "Money",
+      "p": 17
+     },
+     {
+      "t": "Patience",
+      "p": 13
+     },
+     {
+      "t": "Sellotape",
+      "p": 10
+     },
+     {
+      "t": "Loo roll",
+      "p": 8
+     }
+    ]
+   }
+  ]
+ }
 }
