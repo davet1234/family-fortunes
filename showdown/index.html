@@ -158,7 +158,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 </div>
 <div class="timer" id="b-timer"></div>
 <div class="xo" id="b-x"></div>
-<div class="rc" id="b-rc"><b id="rc-t"></b><span id="rc-s"></span></div>
+<div class="rc" id="b-rc"><b id="rc-t"></b><span id="rc-s" style="text-align:center"></span></div>
 <div class="lag" id="b-lag">Lost the host's phone – reconnecting…</div>
 <div class="bstart" id="b-start"><button id="b-go">Press OK to start</button><p>This turns on the sound and full screen</p></div>
 </section>
@@ -331,15 +331,17 @@ function onState(m){
 }
 function playFx(f){
  const t=f.type;
- if(t==='x'){S.buzz();showX(f.n||1)}else if(t==='theme')S.themeOn(f.n===1);else if(t==='themestop')S.themeOff();else if(S[t]&&['ding','buzz','blip','dup','award','win','title','sting'].includes(t))S[t]();
+ if(t==='x'){S.buzz();showX(f.n||1)}else if(t==='steal'){S.buzz();showX(3);clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S.sting();card('Steal!','One guess for the bank')},1700)}else if(t==='theme')S.themeOn(f.n===1);else if(t==='themestop')S.themeOff();else if(S[t]&&['ding','buzz','blip','dup','award','win','title','sting'].includes(t))S[t]();
 }
 const WORDS=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 function roundCard(r){
- const o=$('b-rc'),n=+r.num||1;
- $('rc-t').textContent='Round '+(WORDS[n]||n);
- $('rc-s').textContent=r.mult===2?'Double money':r.mult===3?'Triple money':'';
+ const n=+r.num||1;clearTimeout(playFx.s);
+ card('Round '+(WORDS[n]||n),r.mult===2?'Double money':r.mult===3?'Triple money':'');
+}
+function card(t,s){
+ const o=$('b-rc');$('rc-t').textContent=t;$('rc-s').textContent=s;
  o.classList.remove('on');void o.offsetWidth;o.classList.add('on');
- clearTimeout(roundCard.t);roundCard.t=setTimeout(()=>o.classList.remove('on'),3200);
+ clearTimeout(card.t);card.t=setTimeout(()=>o.classList.remove('on'),3200);
 }
 function showX(n){const o=$('b-x');o.innerHTML='<i>X</i>'.repeat(Math.max(1,Math.min(3,n)));o.classList.add('on');clearTimeout(showX.t);showX.t=setTimeout(()=>o.classList.remove('on'),1600)}
 function startTimer(secs){stopTimer();let left=secs;const el=$('b-timer');el.textContent=left;el.classList.add('on');tInt=setInterval(()=>{left--;el.textContent=Math.max(0,left);if(left<=0){clearInterval(tInt);tInt=null;S.timeup();setTimeout(()=>{if(!tInt)el.classList.remove('on')},3000)}},1000)}
@@ -356,6 +358,8 @@ function renderBoard(){
  if(s.fast)renderFast(s.fast);
  const w=s.teams[+s.win]||s.teams[0];$('bw-name').textContent=w.name;$('bw-name').classList.toggle('lng',w.name.length>14);$('bw-score').textContent=w.score;
 }
+/* shrink a long answer until all of it shows */
+function fit(el){const k=el.textContent+'|'+el.clientWidth;if(!el.clientWidth||el.fitted===k)return;el.style.fontSize='';const b=parseFloat(getComputedStyle(el).fontSize);for(let f=.95;f>=.5&&el.scrollWidth>el.clientWidth;f-=.05)el.style.fontSize=b*f+'px';el.fitted=k}
 function renderRound(r){
  const q=$('br-q');q.textContent=r.q||'';q.style.visibility=r.q?'visible':'hidden';
  $('br-bank').textContent=r.bank;
@@ -368,10 +372,11 @@ function renderRound(r){
   g.className='grid '+(two?'two':'one');g.style.gridTemplateRows=`repeat(${rows},1fr)`;
   g.innerHTML=r.slots.map((_,i)=>`<div class="slot"><div class="fl"><div class="face front"><b>${i+1}</b></div><div class="face back"><span class="t"></span><span class="p"></span></div></div></div>`).join('');
  }
- [...g.children].forEach((el,i)=>{const x=r.slots[i];el.classList.toggle('on',!!x);if(x){el.querySelector('.t').textContent=x.t;el.querySelector('.p').textContent=x.p}});
+ [...g.children].forEach((el,i)=>{const x=r.slots[i];el.classList.toggle('on',!!x);if(x){const t=el.querySelector('.t');if(t.textContent!==x.t)t.textContent=x.t;fit(t);el.querySelector('.p').textContent=x.p}});
 }
 function renderFast(f){
  $('bf-grid').innerHTML=f.rows.map(pr=>[0,1].map(p=>{const c=pr[p],hid=p===0&&f.hideP1;const t=c&&!hid&&c.t!=null?c.t:'',pt=c&&!hid&&c.p!=null?c.p:'';return `<div class="fc"><span class="t">${esc(t)}</span><span class="p">${esc(pt)}</span></div>`}).join('')).join('');
+ document.querySelectorAll('#bf-grid .t').forEach(fit);
  $('bf-total').textContent=f.total;$('bf-target').textContent='Target '+f.target;
 }
 $('b-go').addEventListener('click',()=>{
@@ -384,7 +389,7 @@ setInterval(()=>{if(view!=='board')return;$('b-lag').classList.toggle('on',gotFi
 ['snow1','snow2'].forEach(id=>{$(id).innerHTML=Array.from({length:40},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;animation-duration:${(6+Math.random()*8).toFixed(1)}s;animation-delay:-${(Math.random()*14).toFixed(1)}s;transform:scale(${(.5+Math.random()).toFixed(2)})"></i>`).join('')});
 
 /* ---------- host controller ---------- */
-let htab=LS.get('ff.tab')||'game',armed=null,dupNote={};
+let bankWarn=null,htab=LS.get('ff.tab')||'game',armed=null,dupNote={};
 const same=(a,b)=>String(a).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()===String(b).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function isDup(i,t){const f=st.fast,c1=f.rows[i]&&f.rows[i][0];return f.p===1&&!!c1&&c1.t!=='No answer'&&same(c1.t,t)}
 const T=i=>esc(st.teams[i]?.name);
@@ -411,6 +416,7 @@ function hGame(){
  const r=quiz.rounds[st.ri],live=st.mode==='round';
  return `<div class="card">
  <div class="nav"><button class="btn sq" data-act="rgo" data-v="-1" ${st.ri<1?'disabled':''} aria-label="Previous round">◀</button><div class="rt">Round ${st.ri+1} of ${n}${r.mult>1?` <span class="tag">${r.mult===2?'Double':'Triple'}</span>`:''}</div><button class="btn sq" data-act="rgo" data-v="1" ${st.ri>=n-1?'disabled':''} aria-label="Next round">▶</button></div>
+ ${bankWarn===st.rid&&st.bank>0&&!st.awarded?`<p class="dupn">Nobody has been given the ${st.bank} in the bank yet. Tap the arrow again to move on without it.</p>`:''}
  <p class="hq">${esc(r.q)}</p>
  ${live?`<div class="row"><button class="btn ghost" data-act="showq">${st.showQ?'Hide question on TV':'Show question on TV'}</button><button class="btn ghost" data-act="rshow" data-confirm="1">Restart round</button></div>`:`<button class="btn gold wide" data-act="rshow">Show this round on TV</button>`}
  </div>
@@ -452,7 +458,8 @@ function act(a,d){
  const r=quiz.rounds[st.ri],f=st.fast;
  switch(a){
  case 'tab':htab=d.v;LS.set('ff.tab',htab);renderHost();scrollTo(0,0);return;
- case 'rgo':st.ri=Math.max(0,Math.min(quiz.rounds.length-1,st.ri+(+d.v)));newRound();return commit('sting');
+ case 'rgo':if(st.mode==='round'&&st.bank>0&&!st.awarded&&bankWarn!==st.rid){bankWarn=st.rid;return renderHost()}
+  st.ri=Math.max(0,Math.min(quiz.rounds.length-1,st.ri+(+d.v)));newRound();return commit('sting');
  case 'rshow':newRound();return commit('sting');
  case 'showq':st.showQ=!st.showQ;return commit();
  case 'rev':{const i=+d.i,x=r&&r.a[i];if(!x)return;st.rev[i]=!st.rev[i];
@@ -460,7 +467,7 @@ function act(a,d){
   return commit(st.rev[i]?'ding':null)}
  case 'revall':if(!r)return;r.a.forEach((_,i)=>st.rev[i]=true);return commit('ding');
  case 'x1':return commit('x',1);
- case 'strike':st.strikes=Math.min(3,st.strikes+1);return commit('x',st.strikes);
+ case 'strike':{const w=st.strikes;st.strikes=Math.min(3,w+1);return commit(w===2?'steal':'x',st.strikes)}
  case 'unstrike':st.strikes=Math.max(0,st.strikes-1);return commit();
  case 'award':{if(st.awarded)return;const t=+d.t;st.teams[t].score+=st.bank;st.last={t,amt:st.bank};st.awarded=true;return commit('award')}
  case 'unaward':if(st.last)st.teams[st.last.t].score-=st.last.amt;st.awarded=false;st.last=null;return commit();
