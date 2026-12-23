@@ -430,7 +430,7 @@ function tvConn(c){let told=false;conns=conns.filter(x=>x.open);conns.push(c);co
   if(b.length===m.n){delete part[m.id];try{const t=atob(b.join('')),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);clips[m.id]={u,len:+m.len||10,dark:m.dark,l:String(m.l||m.id)};keep()}catch(e){}have(c)}})}
 /* ---------- sound ---------- */
 const S={c:null,bus:null,
- init(){try{this.c=this.c||new(window.AudioContext||window.webkitAudioContext)();this.c.resume&&this.c.resume()}catch(e){}},
+ init(){try{this.c=this.c||new(window.AudioContext||window.webkitAudioContext)();this.c.resume&&this.c.resume();this.load()}catch(e){}},
  t(f,d,ty,v,at,out){const c=this.c;if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.2,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out||c.destination);o.start(t);o.stop(t+d+.05)},
  box(f,at,out,v){v=v||.24;this.t(f,1.5,'sine',v,at,out);this.t(f*3.01,.5,'sine',v*.3,at,out);this.t(f*5.4,.12,'sine',v*.16,at,out)},
  sleigh(at,out){const c=this.c,n=Math.floor(c.sampleRate*.13),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*5);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='highpass';f.frequency.value=5200;g.gain.value=.7;s.connect(f);f.connect(g);g.connect(out);s.start(c.currentTime+at);this.t(4100,.12,'sine',.05,at,out)},
@@ -442,8 +442,16 @@ const S={c:null,bus:null,
  intro(){[392,494,587,784].forEach((f,i)=>this.box(f,i*.12))},
  answer(){this.box(784,0);this.box(1175,.1)},
  bell(){[0,.55].forEach(a=>{this.t(620,1.8,'triangle',.26,a);this.t(1488,1.1,'sine',.15,a);this.t(2310,.6,'sine',.08,a)})},
- win(){[[523,0],[659,.15],[784,.3],[1047,.45],[880,.75],[1047,.9],[1319,1.1]].forEach(([f,a])=>this.box(f,a,null,.3));[523,659,784].forEach(f=>this.t(f,2.2,'triangle',.1,1.15))}
+ win(){[[523,0],[659,.15],[784,.3],[1047,.45],[880,.75],[1047,.9],[1319,1.1]].forEach(([f,a])=>this.box(f,a,null,.3));[523,659,784].forEach(f=>this.t(f,2.2,'triangle',.1,1.15))},
+ /* recorded effects from sfx/. Until one has loaded, or if it can't, the simple version above plays instead */
+ raw:{},fx:{},wait:{},
+ fetch(){['next','intro','answer','bell','win'].forEach(n=>{this.raw[n]=this.raw[n]||fetch('sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>null)})},
+ load(){const c=this.c;if(!c)return;this.fetch();for(const n in this.raw)this.wait[n]=this.wait[n]||this.raw[n].then(b=>b&&new Promise(y=>{const p=c.decodeAudioData(b,y,()=>y(null));p&&p.catch&&p.catch(()=>y(null))})).then(b=>{this.fx[n]=b||null}).catch(()=>{this.fx[n]=null})}
 };
+['next','intro','answer','bell','win'].forEach(n=>{const simple=S[n];
+ const play=()=>{const b=S.fx[n],c=S.c;if(!c)return;if(!b)return simple.call(S);if(S.now)try{S.now.gain.setTargetAtTime(0,c.currentTime,.05)}catch(e){}const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.connect(g);g.connect(c.destination);s.start();S.now=g};
+ S[n]=()=>{if(!S.c||n in S.fx||!S.wait[n])return play();let done=0;const go=()=>{if(!done){done=1;play()}};S.wait[n].then(go);setTimeout(go,900)}});
+if(location.hash==='#board')S.fetch();
 
 /* ---------- TV board ---------- */
 let bs=null,got=false,lastRx=0,lastFx,lastT,lastP,clkI=null,pin=[];
