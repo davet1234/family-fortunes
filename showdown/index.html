@@ -103,6 +103,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .ftot{position:absolute;right:calc(var(--u)*6);top:calc(var(--u)*45.5);display:flex;align-items:center;gap:calc(var(--u)*1.5);font-size:calc(var(--u)*3.6)}
 .ftot b{min-width:calc(var(--u)*12);height:calc(var(--u)*7);display:grid;place-items:center;background:#030a28;border:calc(var(--u)*.4) solid var(--gold);border-radius:calc(var(--u)*1);color:var(--gold);font-size:calc(var(--u)*5.4);font-weight:400}
 .ftot span:first-child{color:var(--mute);margin-right:calc(var(--u)*2)}
+/* the quiz host: cut-outs that stand at the bottom of the TV. .hst belongs to one screen, .hp pops up over any of them */
+.hst,.hp{position:fixed;bottom:0;left:calc(50% - var(--u)*49);height:calc(var(--u)*50);width:auto;pointer-events:none;filter:drop-shadow(0 0 calc(var(--u)*1) rgba(0,0,0,.4))}
+.hst{animation:hin .8s cubic-bezier(.2,1.2,.4,1) both}
+.hp{left:auto;right:calc(50% - var(--u)*49.5);height:calc(var(--u)*37);z-index:6;transform:translateY(110%);visibility:hidden}
+.hp.on{visibility:visible;animation:hup var(--t,2.6s) ease both}
+@keyframes hin{from{transform:translateX(-60%);opacity:0}to{transform:none;opacity:1}}
+@keyframes hup{0%,100%{transform:translateY(110%)}14%{transform:translateY(-3%)}20%,84%{transform:none}}
+@media(prefers-reduced-motion:reduce){.hst{animation:none}.hp.on{animation:none;transform:none}}
+#b-scores>.fh,#b-scores .bigs{left:calc(var(--u)*34)!important}#b-scores .bigs{right:0;gap:calc(var(--u)*2.5)}.bigs div{align-content:center}
+#b-win .troph{left:calc(var(--u)*28);bottom:calc(var(--u)*0);height:calc(var(--u)*23)}
+.rc.h{padding-left:calc(50vw - var(--u)*14);align-items:flex-start}.rc.h b,.rc.h span{width:calc(var(--u)*61);white-space:nowrap;text-align:center}.rc .hst{left:calc(50% - var(--u)*48);animation:none}
 .bigs{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*13);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4)}
 .bigs div{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*3);background:#030a28;border:calc(var(--u)*.5) solid var(--gold);border-radius:calc(var(--u)*2)}
 .bigs span{font-size:calc(var(--u)*5);text-align:center}
@@ -153,12 +164,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   <div class="frame ff"><div class="fgrid" id="bf-grid"></div></div>
   <div class="ftot"><span id="bf-target"></span><span>Total</span><b id="bf-total">0</b></div>
  </div>
- <div class="scr" id="b-scores"><div class="fh">Scores</div><div class="bigs"><div><span data-tn="0"></span><b data-ts="0"></b></div><div><span data-tn="1"></span><b data-ts="1"></b></div></div></div>
- <div class="scr" id="b-win"><div class="snow gold" id="snow2"></div><img class="troph" src="art/trophy.webp" alt=""><div class="fh">The winners are</div><div class="ttl" id="bw-name"></div><div class="wsc"><b id="bw-score"></b> points</div></div>
+ <div class="scr" id="b-scores"><img class="hst" data-h="thumb" alt=""><div class="fh">Scores</div><div class="bigs"><div><span data-tn="0"></span><b data-ts="0"></b></div><div><span data-tn="1"></span><b data-ts="1"></b></div></div></div>
+ <div class="scr" id="b-win"><div class="snow gold" id="snow2"></div><img class="hst" data-h="cheer" alt=""><img class="troph" src="art/trophy.webp" alt=""><div class="fh">The winners are</div><div class="ttl" id="bw-name"></div><div class="wsc"><b id="bw-score"></b> points</div></div>
 </div>
 <div class="timer" id="b-timer"></div>
 <div class="xo" id="b-x"></div>
-<div class="rc" id="b-rc"><b id="rc-t"></b><span id="rc-s" style="text-align:center"></span></div>
+<div class="rc h" id="b-rc"><img class="hst" data-h="card" alt="" id="rc-card"><img class="hst" data-h="point" alt="" id="rc-point"><img class="hst" data-h="podium" alt="" id="rc-podium"><b id="rc-t"></b><span id="rc-s" style="text-align:center"></span></div>
+<img class="hp" id="hp-sorry" data-h="sorry" alt=""><img class="hp" id="hp-watch" data-h="watch" alt="">
 <div class="lag" id="b-lag">Lost the host's phone – reconnecting…</div>
 <div class="bstart" id="b-start"><button id="b-go">Press OK to start</button><p>This turns on the sound and full screen</p></div>
 </section>
@@ -326,6 +338,7 @@ function onState(m){
  else{
   if(s.mode==='round'&&s.round&&s.round.rid!==lastRid)roundCard(s.round);
   lastRid=s.round?.rid;
+  if(s.mode==='fast'&&bs?.mode!=='fast'){clearTimeout(playFx.s);card('Big Money',s.fast?.target?'Target '+s.fast.target:'','podium')}
   if(s.fx&&s.fx.id!==lastFx){lastFx=s.fx.id;playFx(s.fx)}
   if(s.timer&&s.timer.id!==lastTimer){lastTimer=s.timer.id;startTimer(+s.timer.secs||15)}
   if(!s.timer&&lastTimer){lastTimer=null;stopTimer()}
@@ -334,20 +347,21 @@ function onState(m){
 }
 function playFx(f){
  const t=f.type;
- if(t==='x'){S.buzz();showX(f.n||1)}else if(t==='steal'){S.buzz();showX(3);clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S.sting();card('Steal!','One guess for the bank')},1700)}else if(t==='theme')S.themeOn(f.n===1);else if(t==='themestop')S.themeOff();else if(S[t]&&['ding','buzz','blip','dup','award','win','title','sting'].includes(t))S[t]();
+ if(t==='x'){S.buzz();showX(f.n||1)}else if(t==='steal'){S.buzz();showX(3);clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S.sting();card('Steal!','One guess for the bank','point')},1700)}else if(t==='theme')S.themeOn(f.n===1);else if(t==='themestop')S.themeOff();else if(S[t]&&['ding','buzz','blip','dup','award','win','title','sting'].includes(t))S[t]();
 }
 const WORDS=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 function roundCard(r){
  const n=+r.num||1;clearTimeout(playFx.s);
  card('Round '+(WORDS[n]||n),r.mult===2?'Double money':r.mult===3?'Triple money':'');
 }
-function card(t,s){
- const o=$('b-rc');$('rc-t').textContent=t;$('rc-s').textContent=s;
+function card(t,s,h='card'){
+ const o=$('b-rc');$('rc-t').textContent=t;$('rc-s').textContent=s;['card','point','podium'].forEach(k=>$('rc-'+k).style.display=k===h?'':'none');
+ o.classList.add('on');fit($('rc-t'));fit($('rc-s'));
  o.classList.remove('on');void o.offsetWidth;o.classList.add('on');
  clearTimeout(card.t);card.t=setTimeout(()=>o.classList.remove('on'),3200);
 }
-function showX(n){const o=$('b-x');o.innerHTML='<i>X</i>'.repeat(Math.max(1,Math.min(3,n)));o.classList.add('on');clearTimeout(showX.t);showX.t=setTimeout(()=>o.classList.remove('on'),1600)}
-function startTimer(secs){stopTimer();let left=secs;const el=$('b-timer');el.textContent=left;el.classList.add('on');tInt=setInterval(()=>{left--;el.textContent=Math.max(0,left);if(left<=0){clearInterval(tInt);tInt=null;S.timeup();setTimeout(()=>{if(!tInt)el.classList.remove('on')},3000)}},1000)}
+function showX(n){popHost('sorry',1650);const o=$('b-x');o.innerHTML='<i>X</i>'.repeat(Math.max(1,Math.min(3,n)));o.classList.add('on');clearTimeout(showX.t);showX.t=setTimeout(()=>o.classList.remove('on'),1600)}
+function startTimer(secs){stopTimer();let left=secs;const el=$('b-timer');el.textContent=left;el.classList.add('on');tInt=setInterval(()=>{left--;el.textContent=Math.max(0,left);if(left<=0){clearInterval(tInt);tInt=null;S.timeup();popHost('watch',3200);setTimeout(()=>{if(!tInt)el.classList.remove('on')},3000)}},1000)}
 function stopTimer(){if(tInt)clearInterval(tInt);tInt=null;$('b-timer').classList.remove('on')}
 function showScr(id){document.querySelectorAll('#v-board .scr').forEach(e=>e.classList.toggle('on',e.id==='b-'+id))}
 function renderBoard(){
@@ -361,6 +375,10 @@ function renderBoard(){
  if(s.fast)renderFast(s.fast);
  const w=s.teams[+s.win]||s.teams[0];$('bw-name').textContent=w.name;$('bw-name').classList.toggle('lng',w.name.length>14);$('bw-score').textContent=w.score;
 }
+/* host pictures load on the TV only */
+function hostPics(){if(location.hash==='#board')document.querySelectorAll('img[data-h]').forEach(e=>{e.src='../host/'+e.dataset.h+'.webp';e.removeAttribute('data-h')})}
+hostPics();addEventListener('hashchange',hostPics);
+function popHost(id,ms){const e=$('hp-'+id);if(!e)return;clearTimeout(e.pt);e.classList.remove('on');void e.offsetWidth;e.style.setProperty('--t',ms+'ms');e.classList.add('on');e.pt=setTimeout(()=>e.classList.remove('on'),ms)}
 /* shrink a long answer until all of it shows */
 function fit(el){const k=el.textContent+'|'+el.clientWidth;if(!el.clientWidth||el.fitted===k)return;el.style.fontSize='';const b=parseFloat(getComputedStyle(el).fontSize);for(let f=.95;f>=.5&&el.scrollWidth>el.clientWidth;f-=.05)el.style.fontSize=b*f+'px';el.fitted=k}
 function renderRound(r){

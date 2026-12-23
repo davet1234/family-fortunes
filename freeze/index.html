@@ -110,13 +110,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 .slim .mid{height:calc(var(--u)*35.6)}.slim .tms{height:calc(var(--u)*5.2)}
 .slim .tm{flex-direction:row;gap:calc(var(--u)*1.2)}.slim .tm span{min-width:0}.slim .tm b,.slim .tm.pp b{font-size:calc(var(--u)*3.4)}
 .h2{position:absolute;left:0;right:0;top:calc(var(--u)*1);text-align:center;color:#fff;font-size:calc(var(--u)*6);font-weight:700;line-height:1.1}
-.rows{position:absolute;left:calc(var(--u)*13);right:calc(var(--u)*13);top:calc(var(--u)*10.5);display:grid;gap:calc(var(--u)*.9)}
+/* the quiz host: cut-outs that stand at the bottom of the TV. .hst belongs to one screen, .hp pops up over any of them */
+.hst,.hp{position:fixed;bottom:0;left:calc(50% - var(--u)*49);height:calc(var(--u)*50);width:auto;pointer-events:none;filter:drop-shadow(0 0 calc(var(--u)*1) rgba(0,0,0,.4))}
+.hst{animation:hin .8s cubic-bezier(.2,1.2,.4,1) both}
+.hp{left:auto;right:calc(50% - var(--u)*49.5);height:calc(var(--u)*37);z-index:6;transform:translateY(110%);visibility:hidden}
+.hp.on{visibility:visible;animation:hup var(--t,2.6s) ease both}
+@keyframes hin{from{transform:translateX(-60%);opacity:0}to{transform:none;opacity:1}}
+@keyframes hup{0%,100%{transform:translateY(110%)}14%{transform:translateY(-3%)}20%,84%{transform:none}}
+@media(prefers-reduced-motion:reduce){.hst{animation:none}.hp.on{animation:none;transform:none}}
+#s-title .lgo{left:62%}#s-title p{left:calc(var(--u)*24)}
+#s-scores .h2,#s-pick .h2,#s-win .h2,#s-win .big{left:calc(var(--u)*33)}#s-win .h2{font-size:calc(var(--u)*4.6)}#s-win .troph{left:67%;height:calc(var(--u)*20)}#s-win .big{top:calc(var(--u)*8.5);font-size:calc(var(--u)*7.4)}#s-win .big.lng{font-size:calc(var(--u)*5.4);line-height:1.12}#s-pick .h2{font-size:calc(var(--u)*4.8)}
+.zero-o .hst{height:calc(var(--u)*46);animation:none}.zero-o.on b{margin-left:calc(var(--u)*29);font-size:calc(var(--u)*8.6)}
+.rows{position:absolute;left:calc(var(--u)*35);right:calc(var(--u)*2);top:calc(var(--u)*10.5);display:grid;gap:calc(var(--u)*.9)}
 .rows div{background:#fff;border-radius:calc(var(--u)*1.2);display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.9);font-weight:600}
 .rows .out{opacity:.6}.rows span:last-child{color:var(--deep);display:flex;align-items:center;gap:.3em}
 .rows svg,.tm svg{width:1.1em;height:1.1em;color:inherit;vertical-align:-.15em}
-.opts{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*14);display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2)}
+.opts{position:absolute;left:calc(var(--u)*33);right:0;top:calc(var(--u)*14);display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.4)}
 .opts div{background:#fff;border-radius:calc(var(--u)*1.8);min-height:calc(var(--u)*20);padding:calc(var(--u)*2);display:flex;flex-direction:column;justify-content:center;text-align:center;gap:calc(var(--u)*1)}
-.opts b{font-size:calc(var(--u)*3.6);line-height:1.1;color:var(--berry)}.opts span{font-size:calc(var(--u)*2.1);line-height:1.25}
+.opts b{font-size:calc(var(--u)*3.2);line-height:1.1;color:var(--berry)}.opts span{font-size:calc(var(--u)*2.1);line-height:1.25}
 #s-win .big{top:calc(var(--u)*11);font-size:calc(var(--u)*10)}
 /* zero and wrong overlays */
 .zero-o{position:absolute;inset:0;display:none;place-items:center;background:radial-gradient(ellipse at center,rgba(255,255,255,.2) 20%,rgba(214,244,252,.95) 72%,#fff);z-index:5}
@@ -139,20 +150,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 <svg class="scene" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#village"/></svg>
 <div class="flk" id="flk"></div>
 <div class="stg">
-<div class="scr on" id="s-title"><img class="lgo" src="art/logo.webp" alt="The Big Freeze"><p>Right answers. Lowest score wins.</p><p class="msg" id="t-msg"></p></div>
+<div class="scr on" id="s-title"><img class="lgo" src="art/logo.webp" alt="The Big Freeze"><img class="hst" data-h="welcome" alt=""><p>Right answers. Lowest score wins.</p><p class="msg" id="t-msg"></p></div>
 <div class="scr" id="s-play">
  <div class="thm" id="thm"><div class="tube"><div class="merc" id="merc"></div></div><div class="tick" style="top:3%">100</div><div class="tick" style="top:20%">75</div><div class="tick" style="top:38%">50</div><div class="tick" style="top:56%">25</div><div class="bulb" id="bulb"></div></div>
  <div class="ask card"><span id="p-ttl"></span><b id="p-q"></b></div>
  <div class="mid" id="p-mid"></div>
  <div class="tms" id="p-tms"></div>
 </div>
-<div class="scr" id="s-scores"><div class="h2">Scoreboard</div><div class="rows" id="sc-rows"></div></div>
-<div class="scr" id="s-pick"><div class="h2" id="pk-h"></div><div class="opts" id="pk-o"></div></div>
-<div class="scr" id="s-win"><div class="h2">Coolest heads in the house</div><div class="big" id="w-n"></div><img class="troph" src="art/trophy.webp" alt=""></div>
+<div class="scr" id="s-scores"><img class="hst" data-h="stool" alt=""><div class="h2">Scoreboard</div><div class="rows" id="sc-rows"></div></div>
+<div class="scr" id="s-pick"><img class="hst" data-h="card" alt=""><div class="h2" id="pk-h"></div><div class="opts" id="pk-o"></div></div>
+<div class="scr" id="s-win"><img class="hst" data-h="cheer" alt=""><div class="h2">Coolest heads in the house</div><div class="big" id="w-n"></div><img class="troph" src="art/trophy.webp" alt=""></div>
 </div>
 <div class="clk" id="clk"></div>
-<div class="zero-o" id="zero"><svg viewBox="-50 -50 100 100" style="left:6%;top:8%"><use href="#flake"/></svg><svg viewBox="-50 -50 100 100" style="right:7%;bottom:9%"><use href="#flake"/></svg><b>Absolute zero!</b></div>
-<div class="lag" id="lag"></div>
+<div class="zero-o" id="zero"><svg viewBox="-50 -50 100 100" style="left:6%;top:8%"><use href="#flake"/></svg><svg viewBox="-50 -50 100 100" style="right:7%;bottom:9%"><use href="#flake"/></svg><img class="hst" data-h="cheer" alt=""><b>Absolute zero!</b></div>
+<div class="lag" id="lag"></div><img class="hp" id="hp-sorry" data-h="sorry" alt=""><img class="hp" id="hp-watch" data-h="watch" alt="">
 <div class="go" id="go"><button id="go-b">Press OK to start</button><p>This turns on the sound and full screen</p></div>
 </section>
 
@@ -433,7 +444,7 @@ function drop(a,id){
  stopClk();temp(100);renderBoard(a);
  let v=100;
  const end=()=>{held=null;renderBoard();
-  if(!a.ok){$('thm').classList.add('shake');S.wrong()}
+  if(!a.ok){$('thm').classList.add('shake');S.wrong();popHost('sorry',2600)}
   else if(a.n===0){S.zero();$('zero').classList.add('on');if(bs.sec==='final')setTimeout(()=>{if(run===id)S.win()},1700);zT=setTimeout(hideZero,4500)}
   else S.stop(a.n)};
  if(!a.ok){setTimeout(()=>{if(run===id)end()},1100);return}
@@ -448,7 +459,7 @@ function renderBoard(){
  if(m==='play')renderPlay(s,held&&held.p?held.p:s.p);
  if(m==='scores')$('sc-rows').innerHTML=s.teams.map((t,i)=>({t,i})).sort((a,b)=>a.t.out-b.t.out||b.t.stars-a.t.stars).map(({t})=>`<div class="${t.out?'out':''}"><span>${esc(t.name)}</span><span>${t.out?'Thawed out':esc(t.stars)+' '+FLAKE}</span></div>`).join('');
  if(m==='pick'){$('pk-h').textContent=(s.teams[s.win]?.name||'')+', pick a category';$('pk-o').innerHTML=s.opts.map(o=>`<div><b>${esc(o.title)}</b><span>${esc(o.q)}</span></div>`).join('')}
- if(m==='win')$('w-n').textContent=s.teams[s.win]?.name||'';
+ if(m==='win')$('w-n').textContent=s.teams[s.win]?.name||'';$('w-n').classList.toggle('lng',$('w-n').textContent.length>13);
 }
 /* shrink answers until they fit above the team scores: long ones on their own, lists as a whole */
 function fitMid(){
@@ -475,7 +486,11 @@ function renderPlay(s,old){
  $('s-play').classList.toggle('slim',!!p.clues&&p.clues.length>8);$('p-mid').innerHTML=h;fitMid();
  $('p-tms').innerHTML=old.tms.map(t=>`<div class="tm ${t.act&&!dropping?'act':''} ${s.sec==='final'&&t.v===0?'zero':''} ${t.pips!=null?'pp':''}"><span>${esc(t.name)}</span><b>${t.v==null?'\u2013':esc(t.v)}</b>${t.pips!=null?`<small>${FLAKE.repeat(Math.min(2,+t.pips||0))||'0 points'}</small>`:''}</div>`).join('');
 }
-function startClk(s){stopClk();const e=$('clk');let n=s;e.textContent=n;e.classList.add('on');clkI=setInterval(()=>{n--;e.textContent=n;if(n<=5&&n>0)S.tock();if(n<=0){S.up();clearInterval(clkI);clkI=setTimeout(stopClk,2500)}},1000)}
+/* host pictures load on the TV only */
+function hostPics(){if(location.hash==='#board')document.querySelectorAll('img[data-h]').forEach(e=>{e.src='../host/'+e.dataset.h+'.webp';e.removeAttribute('data-h')})}
+hostPics();addEventListener('hashchange',hostPics);
+function popHost(id,ms){const e=$('hp-'+id);if(!e)return;clearTimeout(e.pt);e.classList.remove('on');void e.offsetWidth;e.style.setProperty('--t',ms+'ms');e.classList.add('on');e.pt=setTimeout(()=>e.classList.remove('on'),ms)}
+function startClk(s){stopClk();const e=$('clk');let n=s;e.textContent=n;e.classList.add('on');clkI=setInterval(()=>{n--;e.textContent=n;if(n<=5&&n>0)S.tock();if(n<=0){S.up();popHost('watch',3000);clearInterval(clkI);clkI=setTimeout(stopClk,2500)}},1000)}
 function stopClk(){clearInterval(clkI);clearTimeout(clkI);clkI=null;$('clk').classList.remove('on')}
 $('go-b').addEventListener('click',()=>{S.init();S.sting();try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch(e){}try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}$('go').classList.add('off')});
 setInterval(()=>{if(view==='board')$('lag').classList.toggle('on',got&&Date.now()-lastRx>7000)},1000);

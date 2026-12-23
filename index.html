@@ -28,16 +28,19 @@ footer p{margin:0 0 12px}
 button{font:inherit;font-weight:800;color:#3b2147;background:#fff;border:0;border-radius:99px;min-height:48px;padding:10px 24px;cursor:pointer}
 footer .ad{color:#fff;display:inline-block;padding:12px;margin-top:8px}
 button:focus{outline:5px solid #ffd15c;outline-offset:3px}
+.hst{display:none}
 @media(min-width:800px){
  :root{--u:min(1vw,1.7778vh)}
  body{overflow:hidden}
  main{max-width:none;width:calc(var(--u)*90);height:100vh;padding:0;justify-content:center;gap:calc(var(--u)*2.4)}
- h1{font-size:calc(var(--u)*6)}
+ h1{font-size:calc(var(--u)*5.4)}
+ main{width:calc(var(--u)*67);margin-left:calc(50vw - var(--u)*19)}
+ .hst{display:block;position:fixed;bottom:0;left:calc(50vw - var(--u)*49);height:calc(var(--u)*41);width:auto;pointer-events:none}
  nav{grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4)}
- nav a{grid-template-columns:calc(var(--u)*13) 1fr;gap:calc(var(--u)*2);padding:calc(var(--u)*1.4);padding-right:calc(var(--u)*2);border-radius:calc(var(--u)*2);border-width:calc(var(--u)*.4)}
+ nav a{grid-template-columns:calc(var(--u)*11) 1fr;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.1);border-radius:calc(var(--u)*2);border-width:calc(var(--u)*.4)}
  nav a:focus,nav a:hover{box-shadow:0 0 0 calc(var(--u)*.6) #ffd15c}
  nav img{border-radius:calc(var(--u)*1.2)}
- nav b{font-size:calc(var(--u)*3.6)}nav span{font-size:calc(var(--u)*2)}
+ nav b{font-size:calc(var(--u)*2.9)}nav span{font-size:calc(var(--u)*1.75)}
  footer{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*2.4);font-size:calc(var(--u)*2)}footer p{margin:0}
  button{min-height:0;padding:.5em 1.3em}
 }
@@ -46,6 +49,7 @@ button:focus{outline:5px solid #ffd15c;outline-offset:3px}
 </style>
 </head>
 <body>
+<img class="hst" src="host/podium.webp" alt="" loading="lazy" onerror="this.remove()">
 <main>
 <h1>Pick a game</h1>
 <nav id="n">

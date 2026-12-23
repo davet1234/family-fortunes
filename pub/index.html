@@ -109,6 +109,17 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lst li{background:var(--card);color:var(--ink);border-radius:calc(var(--u)*.9);display:flex;align-items:center;gap:calc(var(--u)*1.6);padding:0 calc(var(--u)*2);font-size:calc(var(--u)*2.35);line-height:1.12;font-weight:700;margin:0}
 .lst b{color:var(--berry);font-size:1.2em;width:1.2em}.lst svg{width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:calc(var(--u)*.6);flex:none}
 .pics{grid-template-columns:repeat(4,1fr);top:calc(var(--u)*7)}.pics li{flex-direction:column;justify-content:center;gap:calc(var(--u)*.6)}.pics svg{width:calc(var(--u)*17);height:calc(var(--u)*17)}
+/* the quiz host: cut-outs that stand at the bottom of the TV. .hst belongs to one screen, .hp pops up over any of them */
+.hst,.hp{position:fixed;bottom:0;left:calc(50% - var(--u)*49);height:calc(var(--u)*50);width:auto;pointer-events:none;filter:drop-shadow(0 0 calc(var(--u)*1) rgba(0,0,0,.4))}
+.hst{animation:hin .8s cubic-bezier(.2,1.2,.4,1) both}
+.hp{left:auto;right:calc(50% - var(--u)*49.5);height:calc(var(--u)*37);z-index:6;transform:translateY(110%);visibility:hidden}
+.hp.on{visibility:visible;animation:hup var(--t,2.6s) ease both}
+@keyframes hin{from{transform:translateX(-60%);opacity:0}to{transform:none;opacity:1}}
+@keyframes hup{0%,100%{transform:translateY(110%)}14%{transform:translateY(-3%)}20%,84%{transform:none}}
+@media(prefers-reduced-motion:reduce){.hst{animation:none}.hp.on{animation:none;transform:none}}
+#s-title{padding-left:calc(var(--u)*25)}#s-title .hst{height:calc(var(--u)*47)}
+#s-intro .mid:not(.mu){left:calc(var(--u)*35)}#s-intro .mid:not(.mu) h1{font-size:calc(var(--u)*7.2)}#s-intro .hst{display:none}#s-intro:not(.w) .mid:not(.mu)~.hc,#s-intro.w .hw{display:block}
+#s-intro.w .troph{height:calc(var(--u)*20)}
 .chk{position:absolute;inset:calc(var(--u)*1) calc(var(--u)*3);background:#26302c;border:calc(var(--u)*1.4) solid #7a4b26;border-radius:calc(var(--u)*1);padding:calc(var(--u)*1.6) calc(var(--u)*3);display:flex;flex-direction:column}
 .chk h2{margin:0 0 .2em;text-align:center;font-size:calc(var(--u)*4.8);line-height:1.1}
 .chk table{width:100%;border-collapse:collapse;font-size:calc(var(--u)*3);font-weight:700;margin:auto 0}
@@ -123,12 +134,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 <div class="wal t" id="wal"></div>
 <div class="stg">
-<div class="scr on" id="s-title"><div class="sgn"><img src="art/reindeer.jpg" alt=""><h1><img src="art/logo.webp" alt="The Reindeer’s Rest"></h1></div><p class="msg" id="t-msg"></p></div>
-<div class="scr" id="s-intro"><div class="mid" id="i-m"></div></div>
+<div class="scr on" id="s-title"><div class="sgn"><img src="art/reindeer.jpg" alt=""><h1><img src="art/logo.webp" alt="The Reindeer’s Rest"></h1></div><img class="hst" data-h="stool" alt=""><p class="msg" id="t-msg"></p></div>
+<div class="scr" id="s-intro"><div class="mid" id="i-m"></div><img class="hst hc" data-h="card" alt=""><img class="hst hw" data-h="cheer" alt=""></div>
 <div class="scr" id="s-q"><div class="hdr"><b class="slab" id="q-t"></b><span id="q-n"></span></div><div id="q-m"></div></div>
 <div class="scr" id="s-score"><div class="chk" id="chk"></div></div>
 </div>
-<div class="clk slab" id="clk"></div><div class="lag" id="lag"></div>
+<div class="clk slab" id="clk"></div><div class="lag" id="lag"></div><img class="hp" id="hp-watch" data-h="watch" alt="">
 <div class="go" id="go"><button id="go-b">Press OK to start</button><p>This turns on the sound and full screen</p></div>
 </section>
 
@@ -494,7 +505,11 @@ function renderBoard(){
  else h=`<div class="qb ${q.tune?'mu':''}">${q.tune?juk(q.i+1):`<div class="mat slab">${s.mode==='tie'?'?':q.i+1}</div>`}<div class="qt ${q.a!=null||q.q.length>95?'sm':''}">${esc(q.q)}${q.pts>1?`<br><small>${esc(q.pts)} points</small>`:''}</div>${q.tune?`<div class="pins">${'<i></i>'.repeat(26)}</div>`:''}${big(q.a)}</div>`;
  $('q-m').innerHTML=h;
 }
-function startClk(s){stopClk();const e=$('clk');let n=s;const f=()=>e.textContent=n>99?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):n;f();e.classList.add('on');clkI=setInterval(()=>{n--;f();if(n<=0){S.bell();clearInterval(clkI);clkI=setTimeout(stopClk,3000)}},1000)}
+/* host pictures load on the TV only */
+function hostPics(){if(location.hash==='#board')document.querySelectorAll('img[data-h]').forEach(e=>{e.src='../host/'+e.dataset.h+'.webp';e.removeAttribute('data-h')})}
+hostPics();addEventListener('hashchange',hostPics);
+function popHost(id,ms){const e=$('hp-'+id);if(!e)return;clearTimeout(e.pt);e.classList.remove('on');void e.offsetWidth;e.style.setProperty('--t',ms+'ms');e.classList.add('on');e.pt=setTimeout(()=>e.classList.remove('on'),ms)}
+function startClk(s){stopClk();const e=$('clk');let n=s;const f=()=>e.textContent=n>99?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):n;f();e.classList.add('on');clkI=setInterval(()=>{n--;f();if(n<=0){S.bell();popHost('watch',3000);clearInterval(clkI);clkI=setTimeout(stopClk,3000)}},1000)}
 function stopClk(){clearInterval(clkI);clearTimeout(clkI);clkI=null;$('clk').classList.remove('on')}
 $('go-b').addEventListener('click',()=>{S.init();S.intro();try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch(e){}try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}$('go').classList.add('off')});
 setInterval(()=>{if(view==='board')$('lag').classList.toggle('on',got&&Date.now()-lastRx>7000)},1000);
