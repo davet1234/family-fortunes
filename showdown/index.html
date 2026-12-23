@@ -24,6 +24,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 #v-home{min-height:100vh;padding:24px 16px;background:radial-gradient(ellipse at 50% 0%,#1d3fae,var(--navy) 70%)}
 .home{max-width:720px;margin:0 auto;text-align:center}
 .home h1{font:400 clamp(40px,8vw,72px)/1 'Bebas Neue',Impact,sans-serif;color:var(--gold);margin:24px 0 8px;text-shadow:0 3px 0 #7a4b00}
+.home h1 img{display:block;width:100%;max-width:520px;margin:0 auto}
 .home p{color:var(--mute);margin:0 0 28px}
 .picks{display:grid;gap:14px}
 .pick{display:block;padding:22px;border-radius:16px;background:#0d2a8a;border:3px solid var(--gold);text-decoration:none;color:var(--ink);font-weight:800;font-size:22px}
@@ -31,7 +32,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .pick:focus{outline:5px solid #fff;outline-offset:3px}
 </style>
 <div class="home">
-<h1>Christmas Eve Family Showdown</h1>
+<h1><img src="art/logo.webp" alt="Christmas Eve Family Showdown"></h1>
 <p>Open the board on the TV and the controller on your phone.</p>
 <div class="picks">
 <a class="pick" href="#board">TV board<small>Open this on the Fire Stick</small></a>
@@ -40,10 +41,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 </div></div>
 </section>
 
-<section id="v-board" class="view">
+<section id="v-board" class="view sg">
 <style>
 #v-board{--u:min(1vw,1.7778vh);position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1f46c4 0%,#0b1f6e 45%,#030a24 100%);font-family:'Bebas Neue',Impact,sans-serif;color:#fff;letter-spacing:.03em}
 #v-board::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(rgba(255,255,255,.045) 0 5deg,transparent 5deg 15deg);animation:spin 160s linear infinite;pointer-events:none}
+.stagebg{position:absolute;inset:0;background:#0b1f4a url(art/stage.jpg) center/cover;display:none}
+#v-board.sg .stagebg{display:block}#v-board.sg::before{display:none}
+.lg{display:block;width:100%;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*1.2) rgba(0,0,0,.5))}
+.lgb{position:absolute;text-align:center;font-size:calc(var(--u)*5);line-height:1;color:#fff;text-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.6)}
+#b-wait .lgb{left:calc(var(--u)*20);right:calc(var(--u)*20);top:calc(var(--u)*7.6)}#b-title .lgb{left:calc(var(--u)*36);right:calc(var(--u)*3);top:calc(var(--u)*7.6)}#b-title .vs{top:calc(var(--u)*44)!important}
+.lgb img{margin-top:calc(var(--u)*.6)}
+#b-wait .sub{top:calc(var(--u)*43);color:#fff}
+.vs{text-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.7)}
+.troph{position:absolute;left:calc(var(--u)*2);bottom:calc(var(--u)*2);height:calc(var(--u)*46);width:auto;animation:slidein 1s cubic-bezier(.2,1.25,.4,1) both;filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*1.5) rgba(0,0,0,.5))}
+#b-scores>.fh,#b-win>.fh{top:calc(var(--u)*7.6)}#b-scores .bigs{top:calc(var(--u)*17)}
+#b-win>.fh,#b-win>.ttl,#b-win>.wsc{left:calc(var(--u)*42);right:0}#b-win .fh{text-align:center;text-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.7)}#b-win .wsc{text-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.7)}
 @keyframes spin{to{transform:rotate(1turn)}}
 #v-board .stage{position:absolute;inset:0;display:grid;place-items:center}
 #v-board .scr{display:none;position:relative;width:calc(var(--u)*96);height:calc(var(--u)*54)}
@@ -95,8 +107,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .bigs div{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*3);background:#030a28;border:calc(var(--u)*.5) solid var(--gold);border-radius:calc(var(--u)*2)}
 .bigs span{font-size:calc(var(--u)*5);text-align:center}
 .bigs b{font-size:calc(var(--u)*14);line-height:1;color:var(--gold);font-weight:400}
-#b-win .ttl{top:calc(var(--u)*16);font-size:calc(var(--u)*12)}
-.wsc{position:absolute;left:0;right:0;top:calc(var(--u)*34);text-align:center;font-size:calc(var(--u)*5)}
+#b-win .ttl{top:calc(var(--u)*16);height:calc(var(--u)*20);display:grid;place-items:center;font-size:calc(var(--u)*11);padding:0}#b-win .ttl.lng{font-size:calc(var(--u)*7.5)}
+.wsc{position:absolute;left:0;right:0;top:calc(var(--u)*38);text-align:center;font-size:calc(var(--u)*5)}
 .wsc b{color:var(--gold);font-weight:400}
 .snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .snow i{position:absolute;top:-4%;width:calc(var(--u)*.7);height:calc(var(--u)*.7);border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
@@ -123,9 +135,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .bstart button:focus{outline:calc(var(--u)*.5) solid #fff;outline-offset:calc(var(--u)*.6)}
 .bstart p{font:600 calc(var(--u)*2) Inter,sans-serif;color:#cdd8ff;letter-spacing:0;margin:0}
 </style>
+<div class="stagebg"></div>
 <div class="stage">
- <div class="scr on" id="b-wait"><div class="ttl">Christmas Eve Family Showdown</div><p class="sub" id="bw-msg">Connecting…</p></div>
- <div class="scr" id="b-title"><div class="snow" id="snow1"></div><img class="hostimg" src="host.webp" alt="Quiz host with a microphone and a Quiz Time sign" onerror="this.remove()"><div class="ttl" id="bt-title"></div><div class="vs"><span data-tn="0"></span><em>v</em><span data-tn="1"></span></div></div>
+ <div class="scr on" id="b-wait"><div class="lgb">Christmas Eve<img class="lg" src="art/logo.webp" alt="Family Showdown"></div><p class="sub" id="bw-msg">Connecting…</p></div>
+ <div class="scr" id="b-title"><div class="snow" id="snow1"></div><img class="hostimg" src="host.webp" alt="Quiz host with a microphone and a Quiz Time sign" onerror="this.remove()"><div class="lgb" id="bt-logo">Christmas Eve<img class="lg" src="art/logo.webp" alt="Family Showdown"></div><div class="ttl" id="bt-title"></div><div class="vs"><span data-tn="0"></span><em>v</em><span data-tn="1"></span></div></div>
  <div class="scr" id="b-round">
   <div class="qs" id="br-q"></div>
   <div class="bankbox"><span>Bank</span><b id="br-bank">0</b></div>
@@ -141,7 +154,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   <div class="ftot"><span id="bf-target"></span><span>Total</span><b id="bf-total">0</b></div>
  </div>
  <div class="scr" id="b-scores"><div class="fh">Scores</div><div class="bigs"><div><span data-tn="0"></span><b data-ts="0"></b></div><div><span data-tn="1"></span><b data-ts="1"></b></div></div></div>
- <div class="scr" id="b-win"><div class="snow gold" id="snow2"></div><div class="fh">The winners are</div><div class="ttl" id="bw-name"></div><div class="wsc"><b id="bw-score"></b> points</div></div>
+ <div class="scr" id="b-win"><div class="snow gold" id="snow2"></div><img class="troph" src="art/trophy.webp" alt=""><div class="fh">The winners are</div><div class="ttl" id="bw-name"></div><div class="wsc"><b id="bw-score"></b> points</div></div>
 </div>
 <div class="timer" id="b-timer"></div>
 <div class="xo" id="b-x"></div>
@@ -335,13 +348,13 @@ function showScr(id){document.querySelectorAll('#v-board .scr').forEach(e=>e.cla
 function renderBoard(){
  const s=bs;if(!s)return;
  const m=s.mode==='round'&&s.round?'round':['fast','scores','win'].includes(s.mode)?s.mode:'title';
- showScr(m);
+ showScr(m);$('v-board').classList.toggle('sg',m!=='round'&&m!=='fast');
  document.querySelectorAll('[data-tn]').forEach(e=>e.textContent=s.teams[+e.dataset.tn]?.name??'');
  document.querySelectorAll('[data-ts]').forEach(e=>e.textContent=s.teams[+e.dataset.ts]?.score??0);
- $('bt-title').textContent=s.title||'';
+ const std=!s.title||s.title===ST0.title;$('bt-logo').style.display=std?'':'none';$('bt-title').textContent=std?'':s.title;
  if(s.round)renderRound(s.round);
  if(s.fast)renderFast(s.fast);
- const w=s.teams[+s.win]||s.teams[0];$('bw-name').textContent=w.name;$('bw-score').textContent=w.score;
+ const w=s.teams[+s.win]||s.teams[0];$('bw-name').textContent=w.name;$('bw-name').classList.toggle('lng',w.name.length>14);$('bw-score').textContent=w.score;
 }
 function renderRound(r){
  const q=$('br-q');q.textContent=r.q||'';q.style.visibility=r.q?'visible':'hidden';

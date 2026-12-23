@@ -23,13 +23,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 #v-home{position:relative;min-height:100vh;padding:7vh 16px 34vh;background:linear-gradient(#8c1c2f,#d1492e 55%,#f3a25f);text-align:center;overflow:hidden}
 #v-home h1{margin:0;color:#fff;font-size:clamp(48px,12vw,104px);line-height:1;font-weight:700}
+#v-home h1 img{display:block;width:88%;max-width:400px;margin:0 auto}
 #v-home p{color:#fff;font-size:18px;margin:14px auto 26px;max-width:30em}
 .picks{position:relative;z-index:1;display:grid;gap:12px;max-width:420px;margin:0 auto}
 .pick{display:block;background:#fff;border-radius:18px;padding:15px 20px;text-decoration:none;color:var(--ink);font-weight:700;font-size:22px}
 .pick small{display:block;font-weight:500;font-size:15px;color:var(--mute)}
 .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:32vh;display:block;overflow:visible}
 </style>
-<h1>The Big Freeze</h1>
+<h1><img src="art/logo.webp" alt="The Big Freeze"></h1>
 <p>Everyone knows the obvious answer. Find the right one nobody else would say. Lowest score wins.</p>
 <div class="picks">
 <a class="pick" href="#board">TV board<small>Open this on the TV</small></a>
@@ -61,9 +62,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .scr.on{display:block}
 .card{background:#fff;border-radius:calc(var(--u)*1.6)}
 .big{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:700;line-height:1.02}
-#s-title .big{top:calc(var(--u)*9);font-size:calc(var(--u)*13)}
-#s-title p{position:absolute;left:0;right:0;top:calc(var(--u)*24.5);margin:0;text-align:center;color:#fff;font-size:calc(var(--u)*2.7)}
-#s-title .msg{top:calc(var(--u)*30);display:grid;place-items:center}
+.lgo{position:absolute;left:50%;top:calc(var(--u)*.5);height:calc(var(--u)*31);transform:translateX(-50%)}.troph{position:absolute;left:50%;bottom:0;height:calc(var(--u)*27);transform:translateX(-50%)}
+#s-title p{position:absolute;left:0;right:0;top:calc(var(--u)*31.8);margin:0;text-align:center;color:#fff;font-size:calc(var(--u)*2.7)}
+#s-title .msg{top:calc(var(--u)*36.6);display:grid;place-items:center}
 .msg span{background:#fff;color:var(--ink);border-radius:9em;padding:.35em 1.1em}
 .msg b{color:var(--berry);letter-spacing:.14em;font-size:1.35em}
 /* thermometer */
@@ -113,7 +114,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .opts{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*14);display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2)}
 .opts div{background:#fff;border-radius:calc(var(--u)*1.8);min-height:calc(var(--u)*20);padding:calc(var(--u)*2);display:flex;flex-direction:column;justify-content:center;text-align:center;gap:calc(var(--u)*1)}
 .opts b{font-size:calc(var(--u)*3.6);line-height:1.1;color:var(--berry)}.opts span{font-size:calc(var(--u)*2.1);line-height:1.25}
-#s-win .big{top:calc(var(--u)*17);font-size:calc(var(--u)*11)}
+#s-win .big{top:calc(var(--u)*11);font-size:calc(var(--u)*10)}
 /* zero and wrong overlays */
 .zero-o{position:absolute;inset:0;display:none;place-items:center;background:radial-gradient(ellipse at center,rgba(255,255,255,.2) 20%,rgba(214,244,252,.95) 72%,#fff);z-index:5}
 .zero-o.on{display:grid;animation:frz .6s ease-out}
@@ -135,7 +136,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <svg class="scene" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#village"/></svg>
 <div class="flk" id="flk"></div>
 <div class="stg">
-<div class="scr on" id="s-title"><div class="big">The Big Freeze</div><p>Right answers. Lowest score wins.</p><p class="msg" id="t-msg"></p></div>
+<div class="scr on" id="s-title"><img class="lgo" src="art/logo.webp" alt="The Big Freeze"><p>Right answers. Lowest score wins.</p><p class="msg" id="t-msg"></p></div>
 <div class="scr" id="s-play">
  <div class="thm" id="thm"><div class="tube"><div class="merc" id="merc"></div></div><div class="tick" style="top:3%">100</div><div class="tick" style="top:20%">75</div><div class="tick" style="top:38%">50</div><div class="tick" style="top:56%">25</div><div class="bulb" id="bulb"></div></div>
  <div class="ask card"><span id="p-ttl"></span><b id="p-q"></b></div>
@@ -144,7 +145,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </div>
 <div class="scr" id="s-scores"><div class="h2">Scoreboard</div><div class="rows" id="sc-rows"></div></div>
 <div class="scr" id="s-pick"><div class="h2" id="pk-h"></div><div class="opts" id="pk-o"></div></div>
-<div class="scr" id="s-win"><div class="h2">Coolest heads in the house</div><div class="big" id="w-n"></div></div>
+<div class="scr" id="s-win"><div class="h2">Coolest heads in the house</div><div class="big" id="w-n"></div><img class="troph" src="art/trophy.webp" alt=""></div>
 </div>
 <div class="clk" id="clk"></div>
 <div class="zero-o" id="zero"><svg viewBox="-50 -50 100 100" style="left:6%;top:8%"><use href="#flake"/></svg><svg viewBox="-50 -50 100 100" style="right:7%;bottom:9%"><use href="#flake"/></svg><b>Absolute zero!</b></div>
