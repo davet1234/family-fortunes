@@ -249,8 +249,8 @@ function parse(r){
  }).filter(Boolean);
 }
 const norm=d=>d&&Array.isArray(d.rounds)&&d.rounds.length?{rounds:d.rounds.map(r=>({title:String(r?.title??''),intro:String(r?.intro??''),text:String(r?.text??'')})),tie:String(d.tie??'')}:null;
-/* the drums-only question became a blown-speaker one; the old clip was never really drums only */
-const reword=d=>{if(d)d.rounds.forEach(x=>{x.text=x.text.replace('The band have gone home and only the drummer\u2019s left.','The speaker\u2019s blown, so this is all that\u2019s left of it.')});return d};
+/* the first jukebox question used to be drums only, then a blown speaker; now it's the year the record came out */
+const reword=d=>{if(d)d.rounds.forEach(x=>{x.text=x.text.replace(/^\{clip drums drums-clue\}[^\n]*(drummer\u2019s left|speaker\u2019s blown)[^\n]*$/m,'{2} {clip skipping-ok} This one plays perfectly, but the label\u2019s worn off. What year did it come out? 2 points for the exact year, 1 point if you\u2019re within two years | 1973 | I Wish It Could Be Christmas Everyday by Wizzard. It got to number 4')});return d};
 /* a saved quiz that still has the carol round, or the first jukebox round, gets the jukebox round in its place */
 const swap=d=>{if(d)d.rounds=d.rounds.map(x=>x.text===RR_CAROLS.text||x.text.startsWith('{clip slow} {proper slow-ok} The motor')?clone(RR_DEFAULT.rounds.find(y=>y.text.includes('{clip '))):x);return d};
 let quiz=reword(swap(norm(LS.get('quiz'))))||clone(RR_DEFAULT);
@@ -406,23 +406,7 @@ async function loadPack(file){
 const stale=()=>!!pack&&quiz.rounds.some((_,i)=>parse(quiz.rounds[i]).some(q=>q.clip&&q.clip.some(id=>!pack.c[id])));
 const missing=()=>pack&&tvHave?Object.keys(pack.c).filter(k=>tvPack!==pack.id||!tvHave.includes(k)):[];
 const onTV=id=>!!(tvHave&&tvHave.includes(id)&&(!pack||tvPack===pack.id));
-/* clips the TV makes itself from one it already has: [source, samples a second, bits, button label] */
-const MADE={'drums':['skipping-ok',3600,2,'Play it'],'drums-clue':['skipping-ok',6000,3,'Clue: a better speaker']},made={};
-const clipFor=id=>{const m=MADE[id],s=m&&clips[m[0]];if(!s)return clips[id];if(!made[id]||made[id].u!==s.u)made[id]={u:s.u,len:s.len,dark:null,l:m[3],fx:m};return made[id]};
-/* a blown speaker: sample far too slowly so false notes fold in, crush what's left to a few levels, and let it flap */
-function blown(c,b,rate,bits){
- const sr=b.sampleRate,x=b.getChannelData(0),n=x.length,out=c.createBuffer(1,n,sr),o=out.getChannelData(0),a=1-Math.exp(-2*Math.PI*180/sr),z=1-Math.exp(-2*Math.PI*4200/sr);
- let lp=0,ph=1,hold=0,env=0,r=rate/sr,y1=0,y2=0,sum=0;const top=2**bits-1,wob=.05;
- for(let i=0;i<n;i++){
-  if(!(i&63))r=rate/sr*(1+wob*Math.sin(2*Math.PI*3.1*i/sr)*Math.sin(2*Math.PI*.37*i/sr+1));
-  lp+=a*(x[i]-lp);const h=x[i]-lp;env=Math.max(Math.abs(h),env*.9997);ph+=r;if(ph>=1){ph-=1;hold=(Math.round((Math.max(-1,Math.min(1,h/(env+1e-4)*2.2))+1)/2*top)/top*2-1)*env}
-  y1+=z*(hold-y1);y2+=z*(y1-y2);o[i]=y2;sum+=y2*y2;
- }
- const g=.21/(Math.sqrt(sum/n)+1e-6),f=Math.min(n>>3,sr>>2);
- for(let i=0;i<n;i++)o[i]=Math.tanh(o[i]*g)*Math.min(1,i/(sr*.02),(n-i)/f);
- return out;
-}
-const label=id=>MADE[id]?.[3]||pack?.c[id]?.l||tvLab[id]||id;
+const label=id=>pack?.c[id]?.l||tvLab[id]||id;
 function clipStat(){const e=$('cl-s');if(e)e.textContent=clipText()}
 function clipText(){const n=pack?Object.keys(pack.c).length:0;return clipMsg||(stale()?'This device has an older clips file. Load broken-jukebox-clips-2.json.':!pack?(linked()&&tvHave&&tvHave.length?`The TV already has ${tvHave.length} clips. Nothing to load.`:'Not loaded on this device. If the TV has them already, just link to it.'):!linked()||!tvHave?`${n} clips on this phone. They\u2019ll go to the TV when it\u2019s linked.`:missing().length?`Sending to the TV: ${n-missing().length} of ${n}`:'All on the TV and ready to play.')}
 async function sendClips(){
@@ -452,7 +436,7 @@ const S={c:null,bus:null,
  stop(){if(this.bus){try{this.bus.gain.value=0;this.bus.disconnect()}catch(e){}this.bus=null}},
  music(m){this.stop();const c=this.c;if(!c)return;const g=this.bus=c.createGain();g.gain.value=1;g.connect(c.destination);
   m.v.forEach(v=>v.forEach(x=>{const f=523.25*Math.pow(2,x.n/12),at=x.t+.25;if(x.k==='mute')return;if(x.k==='sleigh')this.sleigh(at,g);else if(x.k==='pipe'){this.t(f/2,x.d*.95+.1,'triangle',.26,at,g);this.t(f,x.d*.9+.1,'sine',.07,at,g)}else this.box(f,at,g,x.k==='last'?.4:.24)}))},
- clip(k){this.stop();const c=this.c;if(!c)return;const g=this.bus=c.createGain();g.connect(c.destination);const go=b=>{if(k.fx&&!k.b)b=blown(c,b,k.fx[1],k.fx[2]);k.b=b;if(this.bus!==g)return;const s=c.createBufferSource();s.buffer=b;s.connect(g);s.start()};if(k.b)return go(k.b);const p=c.decodeAudioData(k.u.slice().buffer,go,()=>{});p&&p.catch&&p.catch(()=>{})},
+ clip(k){this.stop();const c=this.c;if(!c)return;const g=this.bus=c.createGain();g.connect(c.destination);const go=b=>{k.b=b;if(this.bus!==g)return;const s=c.createBufferSource();s.buffer=b;s.connect(g);s.start()};if(k.b)return go(k.b);const p=c.decodeAudioData(k.u.slice().buffer,go,()=>{});p&&p.catch&&p.catch(()=>{})},
  next(){this.t(180,.12,'triangle',.3);this.t(270,.1,'triangle',.2,.07)},
  intro(){[392,494,587,784].forEach((f,i)=>this.box(f,i*.12))},
  answer(){this.box(784,0);this.box(1175,.1)},
@@ -470,7 +454,7 @@ function onState(m){
  if(first){got=true;lastFx=s.fx?.id;lastT=s.timer?.id;lastP=s.play?.id;setConn();renderBoard();return}
  if(redraw)renderBoard();
  if(s.fx&&s.fx.id!==lastFx){lastFx=s.fx.id;if(['next','intro','answer','bell','win'].includes(s.fx.t))S[s.fx.t]()}
- if(s.play?.id!==lastP){lastP=s.play?.id;unpin();const cl=s.play&&String(s.play.s).startsWith('clip:')&&clipFor(s.play.s.slice(5));if(cl){S.clip(cl);runPins({len:cl.len,dark:cl.dark,v:[[]]},0)}else{const u=s.play&&music(s.play.s);if(u){S.music(u);runPins(u)}else S.stop()}}
+ if(s.play?.id!==lastP){lastP=s.play?.id;unpin();const cl=s.play&&String(s.play.s).startsWith('clip:')&&clips[s.play.s.slice(5)];if(cl){S.clip(cl);runPins({len:cl.len,dark:cl.dark,v:[[]]},0)}else{const u=s.play&&music(s.play.s);if(u){S.music(u);runPins(u)}else S.stop()}}
  if(s.timer?.id!==lastT){lastT=s.timer?.id;s.timer?startClk(Math.min(600,+s.timer.s||30)):stopClk()}
 }
 const rock=on=>document.querySelectorAll('.qb .juk').forEach(e=>e.classList.toggle('on',on));
@@ -517,7 +501,7 @@ function linkBox(always){
 const roundBox=()=>`<div class="box"><label for="rs" style="margin-top:0">Jump to a round</label><select id="rs">${quiz.rounds.map((r,i)=>`<option value="${i}"${i===st.r?' selected':''}>${i+1}. ${esc(r.title)}</option>`).join('')}</select><div class="r"><button class="b pl" data-a="jump" data-c="1">Go to it</button><button class="b pl" data-a="title">Title screen</button></div></div>`;
 const timers=()=>`<div class="box"><h2>Timer</h2><div class="r" style="margin:0"><button class="b pl" data-a="tm" data-v="30">30 s</button><button class="b pl" data-a="tm" data-v="120">2 min</button><button class="b pl" data-a="tm" data-v="0">Stop</button></div></div>`;
 const tuneBox=(q,ans)=>{if(q.clip){const B=(id,c)=>`<button class="b ${c}" data-a="play" data-s="clip:${esc(id)}" ${onTV(id)?'':'disabled'}>${esc(label(id))}</button>`,all=[...q.clip,...(q.proper||[])];
- return (all.every(onTV)?'':`<p class="warn" style="margin:0 0 8px" id="cl-s">${esc(clipText())}</p>${pack&&!stale()?'':clipPick()}`)+`<div class="r">${ans?(q.proper||[]).map(id=>B(id,'')).join('').replace(/>([^<]+)</g,'>Play $1<')+q.clip.slice(0,1).map(id=>B(id,'pl').replace(/>[^<]+</,'>Broken version<')).join(''):q.clip.map(id=>B(id,'go2')).join('')}<button class="b pl" data-a="hush">Stop</button></div>`}const p=q.tune.split(' ');return `<div class="r">${ans?p.slice(1).map(t=>`<button class="b" data-a="play" data-s="plain ${esc(t)}">Play ${esc(NAMES[t])} properly</button>`).join(''):''}<button class="b ${ans?'pl':'go2'}" data-a="play" data-s="${esc(q.tune)}">${ans?'Broken version':'Play it'}</button><button class="b pl" data-a="hush">Stop</button></div>`};
+ return (all.every(onTV)?'':`<p class="warn" style="margin:0 0 8px" id="cl-s">${esc(clipText())}</p>${pack&&!stale()?'':clipPick()}`)+`<div class="r">${ans?(q.proper||[]).map(id=>B(id,'')).join('').replace(/>([^<]+)</g,'>Play $1<')+q.clip.slice(0,1).map(id=>B(id,'pl').replace(/>[^<]+</,(q.proper?'>Broken version<':'>Play it again<'))).join(''):q.clip.map(id=>B(id,'go2')).join('')}<button class="b pl" data-a="hush">Stop</button></div>`}const p=q.tune.split(' ');return `<div class="r">${ans?p.slice(1).map(t=>`<button class="b" data-a="play" data-s="plain ${esc(t)}">Play ${esc(NAMES[t])} properly</button>`).join(''):''}<button class="b ${ans?'pl':'go2'}" data-a="play" data-s="${esc(q.tune)}">${ans?'Broken version':'Play it'}</button><button class="b pl" data-a="hush">Stop</button></div>`};
 const clipPick=()=>`<label class="b go2" style="display:grid;place-items:center;margin:0 0 8px;cursor:pointer">${pack?'Load a different file':'Load the clips file'}<input id="cl-f" type="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;min-height:0;height:1px;padding:0"></label>`;
 const usesClips=()=>quiz.rounds.some((_,i)=>parse(quiz.rounds[i]).some(q=>q.clip));
 const clipBox=()=>room||!usesClips()?'':`<div class="box"><h2>Songs for the jukebox round</h2><p id="cl-s">${esc(clipText())}</p>${clipPick()}<p class="note" style="margin:0">The TV remembers them, so any phone or iPad can run the round once they\u2019re loaded.</p>${pack||(tvHave&&tvHave.length)?'<div class="r"><button class="b pl" data-a="wipe" data-c="1">Remove the clips from this device and the TV</button></div>':''}</div>`;
