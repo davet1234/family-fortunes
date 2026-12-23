@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Question admin</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light}
+body{margin:0;min-height:100vh;background:#3b2147;color:#241630;font:600 17px/1.45 Nunito,'Trebuchet MS',system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:18px 16px 48px;display:grid;gap:14px}
+header{display:flex;align-items:center;gap:12px;color:#fff}
+h1{font:400 32px/1.1 'Lilita One',Impact,sans-serif;margin:0;flex:1}
+header a{color:#fff;padding:12px 0}
+section{background:#fff;border-radius:20px;padding:16px}
+h2{font:400 23px/1.15 'Lilita One',Impact,sans-serif;margin:0 0 6px}
+p{margin:0 0 10px}
+.sm{font-size:15px;color:#5d4d6b}
+ol{margin:0 0 12px;padding-left:22px}li{margin-bottom:6px}
+label{display:block;margin-bottom:6px}
+input[type=password]{width:100%;min-height:48px;font:inherit;font-size:16px;border:2px solid #b8a9c7;border-radius:12px;padding:8px 12px;background:#fff;color:#241630}
+.tick{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.tick input{width:24px;height:24px;flex:none;margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,.bt{font:inherit;font-weight:800;min-height:48px;padding:10px 18px;border:0;border-radius:12px;cursor:pointer;background:#e9e1f0;color:#241630;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.go{background:#1d6b3a;color:#fff}.bt.y{background:#ffd15c}
+button:disabled{background:#ece8f0;color:#786a86;cursor:default}
+button:focus-visible,.bt:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:4px solid #e07a00;outline-offset:2px}
+.g{display:grid;grid-template-columns:76px 1fr;gap:14px}.g img{width:76px;height:76px;border-radius:14px;object-fit:cover}
+.g .row>*{flex:1 1 96px}
+.st{font-size:15px;margin-bottom:10px;color:#5d4d6b}.st b{color:#241630}
+.st .new{display:block;color:#9a3f00;font-weight:800}
+.msg{border-radius:12px;padding:10px 12px;margin:10px 0 0;background:#e3f3e8;color:#114a27}.msg.bad{background:#fde6e0;color:#8a1f10}.msg:empty{display:none}
+summary{cursor:pointer;min-height:32px;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Question admin</h1><a href="../">All games</a></header>
+<section id="k"></section>
+<div id="gs" style="display:grid;gap:14px"></div>
+<section class="sm"><p style="margin:0"><b>How it works.</b> Edit a game and press Save, then press Publish here or in the editor. Other phones and iPads get the new list when they next open or refresh that game. If one is in the middle of a game, it asks before switching. The TV shows whatever the host’s device has.</p></section>
+</main>
+<script src="../master.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),M=window.Master,note={},live={};let keyMsg='',keyBad=false;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const mine=g=>M.ls.get(M.PREFIX[g]+'.quiz'),draft=g=>!!M.ls.get(M.PREFIX[g]+'.draft');
+/* same content, whatever order the parts were saved in */
+const flat=v=>v&&typeof v==='object'?Array.isArray(v)?v.map(flat):Object.keys(v).sort().map(k=>[k,flat(v[k])]):v,same=(a,b)=>JSON.stringify(flat(a))===JSON.stringify(flat(b));
+const make='https://github.com/settings/personal-access-tokens/new?name=Christmas+quiz+questions&description=Publishes+question+lists+from+the+quiz+admin+page&target_name=davet1234&expires_in=7&contents=write';
+function drawKey(){
+ const s=$('k');s.innerHTML='';const has=!!M.key.get();
+ if(has){
+  s.append(el('h2','','Publishing is on'));s.append(el('p','','This device can publish question lists.'));
+  const b=el('button','','Turn it off on this device');b.onclick=()=>{M.key.clear();keyMsg='';drawKey();drawGames()};s.append(b);
+ }else{
+  s.append(el('h2','','Turn on publishing'));s.append(el('p','','You need a key from GitHub, once. It proves you’re allowed to change the site.'));
+  const o=el('ol');[['Open GitHub’s key page. Most of it is filled in for you.',1],['Under “Repository access”, choose “Only select repositories”, then “family-fortunes”.'],['Check that “Contents” says “Read and write”.'],['Press “Generate token” and copy it.'],['Paste it here.']].forEach(([t,l])=>{const i=el('li','',t);if(l){i.append(document.createElement('br'));const a=el('a','bt y','Open GitHub’s key page');a.href=make;a.target='_blank';a.rel='noopener';a.style.margin='8px 0 4px';i.append(a)}o.append(i)});s.append(o);
+  const f=el('form');f.innerHTML='<label for="ky">Your key</label><input id="ky" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><label class="tick"><input type="checkbox" id="kp"><span>Remember it on this device. Only tick this on your own phone or computer.</span></label><button class="go">Turn on publishing</button>';
+  f.onsubmit=async e=>{e.preventDefault();const v=$('ky').value.trim(),b=f.querySelector('button');if(!v){keyMsg='Paste the key first.';keyBad=true;msg();return}
+   b.disabled=true;b.textContent='Checking…';
+   try{await M.checkKey(v);M.key.set(v,$('kp').checked);keyMsg='';drawKey();drawGames()}
+   catch(x){keyMsg=x instanceof M.Fail?x.message:'That didn’t work. Try again.';keyBad=true;b.disabled=false;b.textContent='Turn on publishing';msg()}};
+  s.append(f);s.append(el('p','sm','The key stays in this browser and only goes to GitHub. It lasts 7 days, and if you choose only family-fortunes it can’t change anything else. Never send it to anyone, including Claude.'));
+ }
+ const m=el('p','msg');m.id='km';m.setAttribute('role','status');s.append(m);msg();
+ function msg(){const m=$('km');if(m){m.textContent=keyMsg;m.className='msg'+(keyBad?' bad':'')}}
+}
+function drawGames(){
+ const w=$('gs');w.innerHTML='';
+ for(const g of Object.keys(M.NAMES)){
+  const s=el('section'),r=el('div','g'),i=el('img'),d=el('div');i.src='../art/'+g+'.jpg';i.alt='';d.append(el('h2','',M.NAMES[g]));
+  const t=el('div','st'),m=live[g],q=mine(g),un=!!q&&(!m||!m.id||!same(q,m.quiz)),behind=m&&m.id&&m.id!==M.ls.get('gm.m.'+g);
+  t.append(m===undefined?'Checking…':!m?'Couldn’t check what’s published.':m.id?'Published '+M.when(m.id)+'.':'Nothing published yet, so each device uses its own list.');
+  if(draft(g))t.append(el('span','new','You have changes in the editor that aren’t saved yet.'));
+  else if(behind&&q)t.append(el('span','new','The published list is newer than this device’s. Open Edit to load it.'));
+  else if(un&&m!==undefined)t.append(el('span','new',m&&m.id?'This device’s list is different from the published one.':'This device has its own list, ready to publish.'));
+  else if(m&&m.id&&q)t.append(' This device matches.');
+  d.append(t);const b=el('div','row'),e=el('a','bt','Edit');e.href='../'+g+'/#edit';const p=el('button','go',note[g]==='…'?'Publishing…':'Publish');
+  p.disabled=!M.key.get()||!un||note[g]==='…';p.setAttribute('aria-label','Publish '+M.NAMES[g]);
+  p.onclick=async()=>{note[g]='…';drawGames();let bad=false,x='';
+   try{const id=await M.publish(g,q,n=>confirm('Someone published a different list on '+M.when(n.id)+', which this device hasn’t loaded. Replace it with this one?'));if(id){live[g]={id,game:g,quiz:q};x='Published. Other devices get it when they next open or refresh the game.'}}
+   catch(e){bad=true;x=e instanceof M.Fail?e.message:'That didn’t work. Try again.'}
+   note[g]={x,bad};drawKey();drawGames()};
+  b.append(e,p);d.append(b);r.append(i,d);s.append(r);
+  if(note[g]&&note[g].x){const n=el('p','msg'+(note[g].bad?' bad':''),note[g].x);n.setAttribute('role','status');s.append(n)}
+  w.append(s);
+ }
+}
+async function check(){await Promise.all(Object.keys(M.NAMES).map(async g=>{live[g]=await M.read(g)}));drawGames()}
+drawKey();drawGames();check();
+addEventListener('pageshow',e=>{if(e.persisted){drawKey();check()}});
+}
+</script>
+</body>
+</html>

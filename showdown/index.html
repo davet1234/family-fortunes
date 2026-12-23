@@ -508,7 +508,7 @@ function ecard(r,i,k){
 }
 function renderEdit(){
  if(view!=='edit')return;
- $('e-body').innerHTML=`<p class="note"><b>Questions save on this device only.</b> Edit them on the phone you'll host with, or use the back-up text at the bottom to move them between devices.</p><p class="note">The built-in answers are made-up guesses, not a real survey. Swap in your own results if you can. Points are the number of people who gave that answer. Up to 8 answers per question.</p>
+ $('e-body').innerHTML=`<p class="note"><b>Save keeps your changes on this device.</b> To change them for everyone, publish them from the Admin page.</p><p class="note">The built-in answers are made-up guesses, not a real survey. Swap in your own results if you can. Points are the number of people who gave that answer. Up to 8 answers per question.</p>
  <h2>Main rounds</h2>${draft.rounds.map((r,i)=>ecard(r,i,'r')).join('')}
  <button class="btn wide" data-act="eadd" data-k="r">+ Add a round</button>
  <h2>Big Money questions</h2><p class="note">Up to 6. Both players answer all of them.</p>${draft.fast.map((r,i)=>ecard(r,i,'f')).join('')}
@@ -678,6 +678,12 @@ if(gmAt){
  q("#v-host .in a").before(b);
 }
 route();
+/* master question list: see master.js */
+if(gmAt){
+ window.MasterGame={game:gmAt,view:()=>view,get:()=>quiz,save:()=>save(),unsaved:()=>dirty,playing:()=>st.mode!=='title',
+  set(d){const n=norm(d);if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('ff.quiz',n);LS.del('ff.draft');renderEdit();renderHost();send();return true}};
+ const s=document.createElement('script');s.src='../master.js';document.body.append(s);
+}
 }
 </script>
 </body>

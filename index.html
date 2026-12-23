@@ -26,6 +26,7 @@ nav a{transition:transform .15s}
 footer{text-align:center}
 footer p{margin:0 0 12px}
 button{font:inherit;font-weight:800;color:#3b2147;background:#fff;border:0;border-radius:99px;min-height:48px;padding:10px 24px;cursor:pointer}
+footer .ad{color:#fff;display:inline-block;padding:12px;margin-top:8px}
 button:focus{outline:5px solid #ffd15c;outline-offset:3px}
 @media(min-width:800px){
  :root{--u:min(1vw,1.7778vh)}
@@ -40,6 +41,7 @@ button:focus{outline:5px solid #ffd15c;outline-offset:3px}
  footer{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*2.4);font-size:calc(var(--u)*2)}footer p{margin:0}
  button{min-height:0;padding:.5em 1.3em}
 }
+@media(min-width:800px){footer .ad{padding:0;margin:0;font-size:.8em;opacity:.8}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -52,7 +54,7 @@ button:focus{outline:5px solid #ffd15c;outline-offset:3px}
 <a class="c" data-g="doors/"><img src="art/doors.jpg" alt=""><div><b>Doors of December</b><span>Twelve doors, ten kinds of puzzle</span></div></a>
 <a class="d" data-g="pub/"><img src="art/pub.jpg" alt=""><div><b>The Reindeer’s Rest</b><span>Pub quiz with pens, paper and a broken jukebox</span></div></a>
 </nav>
-<footer><p id="m"></p><button id="sw"></button></footer>
+<footer><p id="m"></p><button id="sw"></button> <a class="ad" href="admin/">Admin</a></footer>
 </main>
 <script>
 {

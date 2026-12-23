@@ -581,7 +581,7 @@ function touch(){dirty=true;LS.set('draft',draft);$('save').disabled=false;es('N
 function info(q){const bad=q.text.split('\n').filter(l=>l.trim()).length-parse(q).length,n=parse(q).length;return bad?`${n} answers. ${bad} line${bad>1?'s':''} can\u2019t be read. Check the format.`:`${n} answers`}
 function renderEdit(){
  if(view!=='edit')return;
- $('eb').innerHTML=`<div class="box"><p>One answer per line, with its score out of 100. The built-in scores are guesses, not a real survey, so change any you disagree with.</p><p style="margin:0"><b>Open question:</b> Curling = 52<br><b>Pick a clue:</b> Sweden &gt; Stockholm = 70</p>${room||tryRoom?'':'<p class="note" style="margin:10px 0 0">Questions save on this device only, so edit them on the phone you\u2019ll host with.</p>'}</div>`+
+ $('eb').innerHTML=`<div class="box"><p>One answer per line, with its score out of 100. The built-in scores are guesses, not a real survey, so change any you disagree with.</p><p style="margin:0"><b>Open question:</b> Curling = 52<br><b>Pick a clue:</b> Sweden &gt; Stockholm = 70</p>${room||tryRoom?'':'<p class="note" style="margin:10px 0 0">Save keeps your changes on this device. To change them for everyone, publish them from the Admin page.</p>'}</div>`+
  Object.keys(KINDS).map(k=>`<h2 class="sec">${KINDS[k]}</h2>`+draft.map((q,i)=>q.k!==k?'':`<details class="box" data-i="${i}" id="ed${i}"><summary>${esc(q.title||'New question')}</summary>
  <label for="e${i}t">Title</label><input id="e${i}t" data-f="title" value="${esc(q.title)}"><label for="e${i}q">Question</label><input id="e${i}q" data-f="q" value="${esc(q.q)}">
  <label for="e${i}y">Type</label><select id="e${i}y" data-f="type"><option value="open"${q.type==='open'?' selected':''}>Open question</option><option value="clue"${q.type==='clue'?' selected':''}>Pick a clue</option></select>
@@ -634,6 +634,12 @@ async function initClaude(){
 }
 if(tryRoom){let n=0;(function w(){if(window.claude&&window.claude.use)initClaude();else if(++n<40)setTimeout(w,250);else{tryRoom=false;route()}})()}
 route();
+/* master question list: see master.js */
+if(gmAt){
+ window.MasterGame={game:gmAt,view:()=>view,get:()=>quiz,save:()=>save(),unsaved:()=>dirty,playing:()=>st.mode!=='title',
+  set(d){const n=norm(d);if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('quiz',n);LS.del('draft');renderEdit();renderHost();send();return true}};
+ const s=document.createElement('script');s.src='../master.js';document.body.append(s);
+}
 }
 </script>
 </body>

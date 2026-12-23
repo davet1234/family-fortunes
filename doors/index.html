@@ -562,7 +562,7 @@ function touch(){dirty=true;LS.set('draft',draft);$('save').disabled=false;es('N
 function info(r){const n=parse(r).length,bad=r.text.split('\n').filter(l=>l.trim()).length-n;return `${n} question${n===1?'':'s'}`+(bad?`. ${bad} line${bad>1?'s':''} can\u2019t be read. Check the format.`:'')+(r.type==='spell'?`. The word is ${word(r)}`:'')}
 function renderEdit(){
  if(view!=='edit')return;
- $('eb').innerHTML=`<div class="box"><p style="margin:0">One question per line, with the parts split by a | sign. The format for each type is shown under its box.</p>${room||tryRoom?'':'<p class="note" style="margin:10px 0 0">Rounds save on this device only, so edit them on the phone you\u2019ll host with.</p>'}</div>`+draft.map((r,i)=>`<details class="box" id="ed${i}" data-i="${i}"><summary>${i+1}. ${esc(r.title||'New round')}</summary><label for="e${i}t">Title</label><input id="e${i}t" data-f="title" value="${esc(r.title)}"><label for="e${i}y">Type</label><select id="e${i}y" data-f="type">${Object.keys(RT).map(k=>`<option value="${k}"${r.type===k?' selected':''}>${RT[k].n}</option>`).join('')}</select><label for="e${i}x">Questions</label><textarea id="e${i}x" data-f="text" spellcheck="false">${esc(r.text)}</textarea><p class="note" id="fm${i}">Format: ${esc(RT[r.type].fmt)}</p><p class="note" id="in${i}">${esc(info(r))}</p></details>`).join('')+
+ $('eb').innerHTML=`<div class="box"><p style="margin:0">One question per line, with the parts split by a | sign. The format for each type is shown under its box.</p>${room||tryRoom?'':'<p class="note" style="margin:10px 0 0">Save keeps your changes on this device. To change them for everyone, publish them from the Admin page.</p>'}</div>`+draft.map((r,i)=>`<details class="box" id="ed${i}" data-i="${i}"><summary>${i+1}. ${esc(r.title||'New round')}</summary><label for="e${i}t">Title</label><input id="e${i}t" data-f="title" value="${esc(r.title)}"><label for="e${i}y">Type</label><select id="e${i}y" data-f="type">${Object.keys(RT).map(k=>`<option value="${k}"${r.type===k?' selected':''}>${RT[k].n}</option>`).join('')}</select><label for="e${i}x">Questions</label><textarea id="e${i}x" data-f="text" spellcheck="false">${esc(r.text)}</textarea><p class="note" id="fm${i}">Format: ${esc(RT[r.type].fmt)}</p><p class="note" id="in${i}">${esc(info(r))}</p></details>`).join('')+
  `<details class="box"><summary>Move rounds to another device</summary><p class="note">Copy this text, then paste it into the same box on the other device and load it.</p><textarea id="js" spellcheck="false" aria-label="All rounds as text">${esc(JSON.stringify(draft))}</textarea><div class="r"><button class="b" data-a="ecopy">Copy</button><button class="b pl" data-a="eload">Load this text</button></div></details><button class="b pl w" data-a="edef" data-c="1">Put the built-in rounds back</button>`;
  $('save').disabled=!dirty;
 }
@@ -604,6 +604,12 @@ async function initClaude(){
 }
 if(tryRoom){let n=0;(function w(){if(window.claude&&window.claude.use)initClaude();else if(++n<40)setTimeout(w,250);else{tryRoom=false;route()}})()}
 route();
+/* master question list: see master.js */
+if(gmAt){
+ window.MasterGame={game:gmAt,view:()=>view,get:()=>quiz,save:()=>save(),unsaved:()=>dirty,playing:()=>st.mode!=='title',
+  set(d){const n=norm(d);if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('quiz',n);LS.del('draft');renderEdit();renderHost();send();return true}};
+ const s=document.createElement('script');s.src='../master.js';document.body.append(s);
+}
 }
 </script>
 </body>

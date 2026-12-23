@@ -406,16 +406,16 @@ async function loadPack(file){
 const stale=()=>!!pack&&quiz.rounds.some((_,i)=>parse(quiz.rounds[i]).some(q=>q.clip&&q.clip.some(id=>!pack.c[id])));
 const missing=()=>pack&&tvHave?Object.keys(pack.c).filter(k=>tvPack!==pack.id||!tvHave.includes(k)):[];
 const onTV=id=>!!(tvHave&&tvHave.includes(id)&&(!pack||tvPack===pack.id));
-/* clips the TV makes itself from one it already has: [source, samples a second, wobble, button label] */
-const MADE={'drums':['skipping-ok',1600,.25,'Play it'],'drums-clue':['skipping-ok',2700,.12,'Clue: a slightly better speaker']},made={};
+/* clips the TV makes itself from one it already has: [source, samples a second, bits, button label] */
+const MADE={'drums':['skipping-ok',3600,2,'Play it'],'drums-clue':['skipping-ok',6000,3,'Clue: a better speaker']},made={};
 const clipFor=id=>{const m=MADE[id],s=m&&clips[m[0]];if(!s)return clips[id];if(!made[id]||made[id].u!==s.u)made[id]={u:s.u,len:s.len,dark:null,l:m[3],fx:m};return made[id]};
-/* a blown speaker: sample far too slowly so false notes fold in, crush what's left to on or off, and let it flap */
-function blown(c,b,rate,wob){
+/* a blown speaker: sample far too slowly so false notes fold in, crush what's left to a few levels, and let it flap */
+function blown(c,b,rate,bits){
  const sr=b.sampleRate,x=b.getChannelData(0),n=x.length,out=c.createBuffer(1,n,sr),o=out.getChannelData(0),a=1-Math.exp(-2*Math.PI*180/sr),z=1-Math.exp(-2*Math.PI*4200/sr);
- let lp=0,ph=1,hold=0,env=0,r=rate/sr,y1=0,y2=0,sum=0;
+ let lp=0,ph=1,hold=0,env=0,r=rate/sr,y1=0,y2=0,sum=0;const top=2**bits-1,wob=.05;
  for(let i=0;i<n;i++){
   if(!(i&63))r=rate/sr*(1+wob*Math.sin(2*Math.PI*3.1*i/sr)*Math.sin(2*Math.PI*.37*i/sr+1));
-  lp+=a*(x[i]-lp);const h=x[i]-lp;env=Math.max(Math.abs(h),env*.9997);ph+=r;if(ph>=1){ph-=1;hold=h>=0?env:-env}
+  lp+=a*(x[i]-lp);const h=x[i]-lp;env=Math.max(Math.abs(h),env*.9997);ph+=r;if(ph>=1){ph-=1;hold=(Math.round((Math.max(-1,Math.min(1,h/(env+1e-4)*2.2))+1)/2*top)/top*2-1)*env}
   y1+=z*(hold-y1);y2+=z*(y1-y2);o[i]=y2;sum+=y2*y2;
  }
  const g=.21/(Math.sqrt(sum/n)+1e-6),f=Math.min(n>>3,sr>>2);
@@ -593,7 +593,7 @@ function touch(){dirty=true;LS.set('draft',draft);$('save').disabled=false;es('N
 function info(r){const n=parse(r).length,bad=r.text.split('\n').filter(l=>l.trim()).length-n;return `${n} question${n===1?'':'s'}`+(bad?`. ${bad} line${bad>1?'s':''} can\u2019t be read. Check the format.`:'')}
 function renderEdit(){
  if(view!=='edit')return;
- $('eb').innerHTML=`<div class="box"><p>One question per line: <b>question | answer | extra fact</b>. The extra fact is optional.</p><details><summary>Music, pictures and points</summary><p>Put these at the start of a line.</p><p><b>{2}</b> makes it worth 2 points.</p><p><b>{tune backwards deck}</b> plays a carol with something wrong with it.<br>Effects: ${Object.keys(FX).map(k=>`${k} (${FX[k]})`).join(', ')}, and wrong7 (7th note is wrong).<br>Tunes: ${Object.keys(NAMES).map(k=>`${k} (${esc(NAMES[k])})`).join(', ')}.<br>For two at once, name two: {tune double silent noel}.</p><p style="margin:0"><b>{clip inside} {proper nextdoor-ok}</b> plays one of the songs from your clips file, and how it should sound with the answer.</p><p style="margin:0"><b>{pic ships}</b> shows a pub sign. Signs: ${PIC.join(', ')}.</p></details>${room||tryRoom?'':'<p class="note" style="margin:10px 0 0">The quiz saves on this device only, so edit it on the phone you\u2019ll host with.</p>'}</div>`+draft.rounds.map((r,i)=>`<details class="box" id="ed${i}" data-i="${i}"><summary>${i+1}. ${esc(r.title||'New round')}</summary><label for="e${i}t">Title</label><input id="e${i}t" data-f="title" value="${esc(r.title)}"><label for="e${i}n">Introduction</label><input id="e${i}n" data-f="intro" value="${esc(r.intro)}"><label for="e${i}x">Questions</label><textarea id="e${i}x" data-f="text" spellcheck="false">${esc(r.text)}</textarea><p class="note" id="in${i}">${esc(info(r))}</p><div class="r"><button class="b pl" data-a="eup">Move up</button><button class="b pl" data-a="edn">Move down</button><button class="b red" data-a="edel" data-c="1">Delete</button></div></details>`).join('')+
+ $('eb').innerHTML=`<div class="box"><p>One question per line: <b>question | answer | extra fact</b>. The extra fact is optional.</p>${room||tryRoom?'':'<p class="note">Save keeps your changes on this device. To change them for everyone, publish them from the Admin page.</p>'}<details><summary>Music, pictures and points</summary><p>Put these at the start of a line.</p><p><b>{2}</b> makes it worth 2 points.</p><p><b>{tune backwards deck}</b> plays a carol with something wrong with it.<br>Effects: ${Object.keys(FX).map(k=>`${k} (${FX[k]})`).join(', ')}, and wrong7 (7th note is wrong).<br>Tunes: ${Object.keys(NAMES).map(k=>`${k} (${esc(NAMES[k])})`).join(', ')}.<br>For two at once, name two: {tune double silent noel}.</p><p style="margin:0"><b>{clip inside} {proper nextdoor-ok}</b> plays one of the songs from your clips file, and how it should sound with the answer.</p><p style="margin:0"><b>{pic ships}</b> shows a pub sign. Signs: ${PIC.join(', ')}.</p></details>${room||tryRoom?'':'<p class="note" style="margin:10px 0 0">The quiz saves on this device only, so edit it on the phone you\u2019ll host with.</p>'}</div>`+draft.rounds.map((r,i)=>`<details class="box" id="ed${i}" data-i="${i}"><summary>${i+1}. ${esc(r.title||'New round')}</summary><label for="e${i}t">Title</label><input id="e${i}t" data-f="title" value="${esc(r.title)}"><label for="e${i}n">Introduction</label><input id="e${i}n" data-f="intro" value="${esc(r.intro)}"><label for="e${i}x">Questions</label><textarea id="e${i}x" data-f="text" spellcheck="false">${esc(r.text)}</textarea><p class="note" id="in${i}">${esc(info(r))}</p><div class="r"><button class="b pl" data-a="eup">Move up</button><button class="b pl" data-a="edn">Move down</button><button class="b red" data-a="edel" data-c="1">Delete</button></div></details>`).join('')+
  `<button class="b w" data-a="eadd" style="margin-bottom:12px">Add a round</button><button class="b pl w" data-a="ecar" style="margin-bottom:12px">Add the carol music box round</button><details class="box"><summary>Tie-breakers</summary><p class="note">One per line: question | number</p><textarea id="tie" style="min-height:110px" aria-label="Tie-breakers">${esc(draft.tie)}</textarea></details><details class="box"><summary>Move the quiz to another device</summary><p class="note">Copy this text, then paste it into the same box on the other device and load it.</p><textarea id="js" spellcheck="false" aria-label="Whole quiz as text">${esc(JSON.stringify(draft))}</textarea><div class="r"><button class="b" data-a="ecopy">Copy</button><button class="b pl" data-a="eload">Load this text</button></div></details><button class="b pl w" data-a="edef" data-c="1">Put the built-in quiz back</button>`;
  $('save').disabled=!dirty;
 }
@@ -643,6 +643,12 @@ async function initClaude(){
 if(tryRoom){let n=0;(function w(){if(window.claude&&window.claude.use)initClaude();else if(++n<40)setTimeout(w,250);else{tryRoom=false;route()}})()}
 window.__music=music;
 route();
+/* master question list: see master.js */
+if(gmAt){
+ window.MasterGame={game:gmAt,view:()=>view,get:()=>quiz,save:()=>save(),unsaved:()=>dirty,playing:()=>st.mode!=='title',
+  set(d){const n=reword(swap(norm(d)));if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('quiz',n);LS.del('draft');renderEdit();renderHost();send();return true}};
+ const s=document.createElement('script');s.src='../master.js';document.body.append(s);
+}
 }
 </script>
 </body>
