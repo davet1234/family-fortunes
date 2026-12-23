@@ -249,11 +249,10 @@ function parse(r){
  }).filter(Boolean);
 }
 const norm=d=>d&&Array.isArray(d.rounds)&&d.rounds.length?{rounds:d.rounds.map(r=>({title:String(r?.title??''),intro:String(r?.intro??''),text:String(r?.text??'')})),tie:String(d.tie??'')}:null;
-/* the first jukebox question used to be drums only, then a blown speaker; now it's the year the record came out */
-const reword=d=>{if(d)d.rounds.forEach(x=>{x.text=x.text.replace(/^\{clip drums drums-clue\}[^\n]*(drummer\u2019s left|speaker\u2019s blown)[^\n]*$/m,'{2} {clip skipping-ok} This one plays perfectly, but the label\u2019s worn off. What year did it come out? 2 points for the exact year, 1 point if you\u2019re within two years | 1973 | I Wish It Could Be Christmas Everyday by Wizzard. It got to number 4')});return d};
-/* a saved quiz that still has the carol round, or the first jukebox round, gets the jukebox round in its place */
-const swap=d=>{if(d)d.rounds=d.rounds.map(x=>x.text===RR_CAROLS.text||x.text.startsWith('{clip slow} {proper slow-ok} The motor')?clone(RR_DEFAULT.rounds.find(y=>y.text.includes('{clip '))):x);return d};
-let quiz=reword(swap(norm(LS.get('quiz'))))||clone(RR_DEFAULT);
+/* a saved or published quiz that still has the carol round, or an earlier jukebox round, gets the current jukebox round in its place */
+const oldJuke=/\{clip (slow|drums|blender|inside|frozen|pileup|blink1|skipping-ok)\b/;
+const swap=d=>{if(d)d.rounds=d.rounds.map(x=>x.text===RR_CAROLS.text||oldJuke.test(x.text)?clone(RR_DEFAULT.rounds.find(y=>y.text.includes('{clip '))):x);return d};
+let quiz=swap(norm(LS.get('quiz')))||clone(RR_DEFAULT);
 const outOf=i=>parse(quiz.rounds[i]).reduce((s,q)=>s+q.pts,0);
 
 /* ---------- state, kept on the quizmaster's phone ----------
@@ -399,7 +398,7 @@ const goodPack=p=>p&&p.v==='rrpack1'&&p.c&&typeof p.c==='object'&&Object.keys(p.
 IDB(s=>s.get('pack')).then(p=>{if(goodPack(p)){pack=p;renderHost();sendClips()}}).catch(()=>{});
 async function loadPack(file){
  let p=null;try{p=goodPack(JSON.parse(await file.text()))}catch(e){}
- if(!p){clipMsg='That file can\u2019t be read. Choose broken-jukebox-clips-2.json.';renderHost();return}
+ if(!p){clipMsg='That file can\u2019t be read. Choose jukebox-clips-3.json.';renderHost();return}
  pack=p;clipMsg='';try{await IDB(s=>s.put(p,'pack'))}catch(e){clipMsg='Loaded, but this browser won\u2019t keep them. Load the file again if you close this page.'}
  renderHost();sendClips();
 }
@@ -408,7 +407,7 @@ const missing=()=>pack&&tvHave?Object.keys(pack.c).filter(k=>tvPack!==pack.id||!
 const onTV=id=>!!(tvHave&&tvHave.includes(id)&&(!pack||tvPack===pack.id));
 const label=id=>pack?.c[id]?.l||tvLab[id]||id;
 function clipStat(){const e=$('cl-s');if(e)e.textContent=clipText()}
-function clipText(){const n=pack?Object.keys(pack.c).length:0;return clipMsg||(stale()?'This device has an older clips file. Load broken-jukebox-clips-2.json.':!pack?(linked()&&tvHave&&tvHave.length?`The TV already has ${tvHave.length} clips. Nothing to load.`:'Not loaded on this device. If the TV has them already, just link to it.'):!linked()||!tvHave?`${n} clips on this phone. They\u2019ll go to the TV when it\u2019s linked.`:missing().length?`Sending to the TV: ${n-missing().length} of ${n}`:'All on the TV and ready to play.')}
+function clipText(){const n=pack?Object.keys(pack.c).length:0;return clipMsg||(stale()?'This device has an older clips file. Load jukebox-clips-3.json.':!pack?(linked()&&tvHave&&tvHave.length?`The TV already has ${tvHave.length} clips. Nothing to load.`:'Not loaded on this device. If the TV has them already, just link to it.'):!linked()||!tvHave?`${n} clips on this phone. They\u2019ll go to the TV when it\u2019s linked.`:missing().length?`Sending to the TV: ${n-missing().length} of ${n}`:'All on the TV and ready to play.')}
 async function sendClips(){
  if(sending||!pack||stale()||!tvHave||!hconn||!hconn.open)return;sending=true;const c=hconn,wait=ms=>new Promise(r=>setTimeout(r,ms));
  try{for(const id of missing()){const k=pack.c[id],n=Math.ceil(k.d.length/12000);
@@ -501,7 +500,7 @@ function linkBox(always){
 const roundBox=()=>`<div class="box"><label for="rs" style="margin-top:0">Jump to a round</label><select id="rs">${quiz.rounds.map((r,i)=>`<option value="${i}"${i===st.r?' selected':''}>${i+1}. ${esc(r.title)}</option>`).join('')}</select><div class="r"><button class="b pl" data-a="jump" data-c="1">Go to it</button><button class="b pl" data-a="title">Title screen</button></div></div>`;
 const timers=()=>`<div class="box"><h2>Timer</h2><div class="r" style="margin:0"><button class="b pl" data-a="tm" data-v="30">30 s</button><button class="b pl" data-a="tm" data-v="120">2 min</button><button class="b pl" data-a="tm" data-v="0">Stop</button></div></div>`;
 const tuneBox=(q,ans)=>{if(q.clip){const B=(id,c)=>`<button class="b ${c}" data-a="play" data-s="clip:${esc(id)}" ${onTV(id)?'':'disabled'}>${esc(label(id))}</button>`,all=[...q.clip,...(q.proper||[])];
- return (all.every(onTV)?'':`<p class="warn" style="margin:0 0 8px" id="cl-s">${esc(clipText())}</p>${pack&&!stale()?'':clipPick()}`)+`<div class="r">${ans?(q.proper||[]).map(id=>B(id,'')).join('').replace(/>([^<]+)</g,'>Play $1<')+q.clip.slice(0,1).map(id=>B(id,'pl').replace(/>[^<]+</,(q.proper?'>Broken version<':'>Play it again<'))).join(''):q.clip.map(id=>B(id,'go2')).join('')}<button class="b pl" data-a="hush">Stop</button></div>`}const p=q.tune.split(' ');return `<div class="r">${ans?p.slice(1).map(t=>`<button class="b" data-a="play" data-s="plain ${esc(t)}">Play ${esc(NAMES[t])} properly</button>`).join(''):''}<button class="b ${ans?'pl':'go2'}" data-a="play" data-s="${esc(q.tune)}">${ans?'Broken version':'Play it'}</button><button class="b pl" data-a="hush">Stop</button></div>`};
+ return (all.every(onTV)?'':`<p class="warn" style="margin:0 0 8px" id="cl-s">${esc(clipText())}</p>${pack&&!stale()?'':clipPick()}`)+`<div class="r">${ans?(q.proper||[]).map(id=>B(id,'')).join('').replace(/>([^<]+)</g,'>Play $1<')+q.clip.slice(0,1).map(id=>B(id,'pl').replace(/>[^<]+</,(q.proper?'>Play the question again<':'>Play it again<'))).join(''):q.clip.map(id=>B(id,'go2')).join('')}<button class="b pl" data-a="hush">Stop</button></div>`}const p=q.tune.split(' ');return `<div class="r">${ans?p.slice(1).map(t=>`<button class="b" data-a="play" data-s="plain ${esc(t)}">Play ${esc(NAMES[t])} properly</button>`).join(''):''}<button class="b ${ans?'pl':'go2'}" data-a="play" data-s="${esc(q.tune)}">${ans?'Broken version':'Play it'}</button><button class="b pl" data-a="hush">Stop</button></div>`};
 const clipPick=()=>`<label class="b go2" style="display:grid;place-items:center;margin:0 0 8px;cursor:pointer">${pack?'Load a different file':'Load the clips file'}<input id="cl-f" type="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;min-height:0;height:1px;padding:0"></label>`;
 const usesClips=()=>quiz.rounds.some((_,i)=>parse(quiz.rounds[i]).some(q=>q.clip));
 const clipBox=()=>room||!usesClips()?'':`<div class="box"><h2>Songs for the jukebox round</h2><p id="cl-s">${esc(clipText())}</p>${clipPick()}<p class="note" style="margin:0">The TV remembers them, so any phone or iPad can run the round once they\u2019re loaded.</p>${pack||(tvHave&&tvHave.length)?'<div class="r"><button class="b pl" data-a="wipe" data-c="1">Remove the clips from this device and the TV</button></div>':''}</div>`;
@@ -630,7 +629,7 @@ route();
 /* master question list: see master.js */
 if(gmAt){
  window.MasterGame={game:gmAt,view:()=>view,get:()=>quiz,save:()=>save(),unsaved:()=>dirty,playing:()=>st.mode!=='title',
-  set(d){const n=reword(swap(norm(d)));if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('quiz',n);LS.del('draft');renderEdit();renderHost();send();return true}};
+  set(d){const n=swap(norm(d));if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('quiz',n);LS.del('draft');renderEdit();renderHost();send();return true}};
  const s=document.createElement('script');s.src='../master.js';document.body.append(s);
 }
 }
