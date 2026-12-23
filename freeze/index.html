@@ -86,18 +86,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .now b.long{font-size:calc(var(--u)*3.8)}
 .now b.no{text-decoration:line-through;text-decoration-thickness:.09em;color:var(--berry)}
 .said{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.8);margin-top:calc(var(--u)*1.2)}
-.said div{background:#fff;border-radius:9em;padding:calc(var(--u)*.35) calc(var(--u)*.45) calc(var(--u)*.35) calc(var(--u)*1.3);display:flex;align-items:center;gap:calc(var(--u)*.9);font-size:calc(var(--u)*1.9)}
+.said div{background:#fff;border-radius:9em;padding:calc(var(--u)*.35) calc(var(--u)*.45) calc(var(--u)*.35) calc(var(--u)*1.3);display:flex;align-items:center;gap:calc(var(--u)*.9);font-size:calc(var(--u)*1.9*var(--k,1))}
 .said b,.clu b{background:var(--deep);color:#fff;border-radius:9em;min-width:2.1em;text-align:center;padding:0 .4em}
 .said .no b,.clu .no b{background:var(--ember)}
 .clues{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;gap:calc(var(--u)*.7) calc(var(--u)*1);height:100%}
-.clu{background:#fff;border-radius:calc(var(--u)*1);display:flex;align-items:center;gap:calc(var(--u)*.8);padding:0 calc(var(--u)*1.2);font-size:calc(var(--u)*2.15);line-height:1.08}
+.clu{min-height:0;overflow:hidden}
+.clu{background:#fff;border-radius:calc(var(--u)*1);display:flex;align-items:center;gap:calc(var(--u)*.8);padding:0 calc(var(--u)*1.2);font-size:calc(var(--u)*2.15*var(--k,1));line-height:1.08}
 .clu>i{font-style:normal;color:var(--deep);font-weight:700;width:1.2em}
 .clu>div{flex:1}.clu em{display:block;font-style:normal;color:var(--berry);font-weight:700}
 .clu.done{background:#cfeaf2}.clu.hot{background:#ffe1a8;box-shadow:0 0 0 calc(var(--u)*.5) #ffb52e}
 .best{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2);height:100%}
 .best .card{padding:calc(var(--u)*1.2) calc(var(--u)*1.8);overflow:hidden}
 .best h3{margin:0 0 .2em;font-size:calc(var(--u)*2.4);color:var(--berry)}
-.best div div{display:flex;justify-content:space-between;gap:1em;font-size:calc(var(--u)*1.95);line-height:1.36}
+.best div div{display:flex;justify-content:space-between;gap:1em;font-size:calc(var(--u)*1.95*var(--k,1));line-height:1.36}
 .best b{color:var(--deep)}
 .tms{position:absolute;left:calc(var(--u)*18);right:0;bottom:0;height:calc(var(--u)*9.6);display:flex;gap:calc(var(--u)*.9)}
 .tm{flex:1;background:#1d4656;color:#fff;border-radius:calc(var(--u)*1.2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 calc(var(--u)*.6);text-align:center}
@@ -106,6 +107,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tm.act{background:#ffb52e;color:var(--ink)}
 .tm.zero{background:#c9f3ff;color:var(--ink)}
 .tm small{font-size:calc(var(--u)*1.6);line-height:1.2}.tm.pp b{font-size:calc(var(--u)*3.4)}
+.slim .mid{height:calc(var(--u)*35.6)}.slim .tms{height:calc(var(--u)*5.2)}
+.slim .tm{flex-direction:row;gap:calc(var(--u)*1.2)}.slim .tm span{min-width:0}.slim .tm b,.slim .tm.pp b{font-size:calc(var(--u)*3.4)}
 .h2{position:absolute;left:0;right:0;top:calc(var(--u)*1);text-align:center;color:#fff;font-size:calc(var(--u)*6);font-weight:700;line-height:1.1}
 .rows{position:absolute;left:calc(var(--u)*13);right:calc(var(--u)*13);top:calc(var(--u)*10.5);display:grid;gap:calc(var(--u)*.9)}
 .rows div{background:#fff;border-radius:calc(var(--u)*1.2);display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.9);font-weight:600}
@@ -223,7 +226,25 @@ const FLAKE='<svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#flake
 /* ---------- questions ---------- */
 const KINDS={round:'Rounds',duel:'Duel',final:'Final'};
 const norm=d=>Array.isArray(d)&&d.length?d.map(x=>({k:KINDS[x?.k]?x.k:'round',type:x?.type==='clue'?'clue':'open',title:String(x?.title??''),q:String(x?.q??''),text:String(x?.text??'')})):null;
-function parse(q){
+/* The options in a "pick a clue" question go on screen in a mixed-up order, so position doesn't give the score away.
+   The order is the same every time and on every device, so the numbers on the host's phone match the TV. */
+const mixed={};
+function mixUp(a,key){
+ if(a.length<3)return a;if(mixed[key])return mixed[key].map(i=>a[i]);
+ const h=(s,k)=>{let x=2166136261^k;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)}x^=x>>>15;x=Math.imul(x,2246822507);x^=x>>>13;return x>>>0};
+ const n=a.length,rank=a.map((_,i)=>i).sort((x,y)=>a[y].n-a[x].n),pos=[];rank.forEach((i,r)=>pos[i]=r);
+ let best=null,low=9;
+ for(let k=1;k<=60;k++){
+  const o=a.map((x,i)=>i).sort((x,y)=>h(a[x].c+x,k)-h(a[y].c+y,k)),m=(n-1)/2;
+  const down=o.reduce((s,i,j)=>s+(pos[i]-m)*(j-m),0)/(n*(n*n-1)/12);                       // top to bottom, 0 = no pattern
+  const half=Math.ceil(n/2),side=o.reduce((s,i,j)=>s+(pos[i]-m)*(j<half?-1:1),0)/(n*n/4),row=o.reduce((s,i,j)=>s+(pos[i]-m)*((j<half?j:j-half)-(half-1)/2),0)/(n*n*n/24);
+  const v=Math.abs(down)+Math.abs(side)+Math.abs(row)+(pos[o[0]]===0||pos[o[0]]===n-1?.5:0)+(pos[o[n-1]]===0||pos[o[n-1]]===n-1?.5:0);
+  if(v<low){low=v;best=o}
+ }
+ mixed[key]=best;return best.map(i=>a[i]);
+}
+function parse(q){const a=parseList(q);return q.type==='clue'?mixUp(a,q.text):a}
+function parseList(q){
  return q.text.split('\n').map(l=>{
   const m=l.trim().match(/^(.*?)\s*=\s*(\d+)$/);if(!m||!m[1])return null;
   const n=Math.min(100,+m[2]);if(q.type==='open')return {t:m[1],n};
@@ -414,6 +435,12 @@ function renderBoard(){
  if(m==='pick'){$('pk-h').textContent=(s.teams[s.win]?.name||'')+', pick a category';$('pk-o').innerHTML=s.opts.map(o=>`<div><b>${esc(o.title)}</b><span>${esc(o.q)}</span></div>`).join('')}
  if(m==='win')$('w-n').textContent=s.teams[s.win]?.name||'';
 }
+/* shrink answers until they fit above the team scores: long ones on their own, lists as a whole */
+function fitMid(){
+ const m=$('p-mid'),fit=(e,over)=>{for(let k=1;k>.5;k-=.04){e.style.setProperty('--k',k.toFixed(2));if(!over())break}},tall=e=>e.scrollHeight>e.clientHeight+1;
+ const c=[...m.querySelectorAll('.clu')];if(c.length)return c.forEach(e=>fit(e,()=>tall(e)||e.querySelector('div').offsetHeight>e.clientHeight-4));
+ fit(m,()=>tall(m)||[...m.querySelectorAll('.best .card')].some(tall));
+}
 function renderPlay(s,old){
  const p=s.p,a=p.att,dropping=!!held;
  $('p-ttl').textContent=p.ttl;$('p-q').textContent=p.q;
@@ -421,7 +448,7 @@ function renderPlay(s,old){
  const who=a?(s.teams[a.team]?.name||''):'';let h;
  if(p.clues){
   const n=p.clues.length;
-  h=`<div class="clues" style="grid-template-rows:repeat(${Math.max(1,Math.ceil(n/2))},1fr)">`+p.clues.map((c,i)=>{
+  h=`<div class="clues" style="grid-template-rows:repeat(${Math.max(1,Math.ceil(n/2))},minmax(0,1fr))">`+p.clues.map((c,i)=>{
    const isNow=a&&a.i===i,ans=isNow&&dropping?{t:a.ok?c.a?.t:a.t}:c.a;
    return `<div class="clu ${isNow?'hot':ans?'done':''}"><i>${i+1}</i><div>${esc(c.c)}${ans&&ans.t?`<em>${esc(ans.t)}</em>`:''}</div>${ans&&ans.n!=null&&!(isNow&&dropping)?`<b>${esc(ans.n)}</b>`:''}</div>`}).join('')+'</div>';
  }else if(p.best)h=`<div class="best"><div class="card"><h3>Coldest answers</h3>${p.best.cold.map(x=>`<div><span>${esc(x.t)}</span><b>${esc(x.n)}</b></div>`).join('')}</div><div class="card"><h3>Warmest answers</h3>${p.best.hot.map(x=>`<div><span>${esc(x.t)}</span><b>${esc(x.n)}</b></div>`).join('')}</div></div>`;
@@ -430,7 +457,7 @@ function renderPlay(s,old){
   const w=a?who+(dropping?' said':a.ok?(a.n===0?' hit absolute zero':' scored '+a.n):' melted down: 100'):'';
   h=`<div class="now card">${w?`<span>${esc(w)}</span>`:''}<b class="${t.length>22?'long':''} ${a&&!a.ok&&!dropping?'no':''}">${esc(t)}</b></div><div class="said">${old.log.map(x=>`<div class="${x.ok?'':'no'}">${esc(x.t)}<b>${esc(x.n)}</b></div>`).join('')}</div>`;
  }
- $('p-mid').innerHTML=h;
+ $('s-play').classList.toggle('slim',!!p.clues&&p.clues.length>8);$('p-mid').innerHTML=h;fitMid();
  $('p-tms').innerHTML=old.tms.map(t=>`<div class="tm ${t.act&&!dropping?'act':''} ${s.sec==='final'&&t.v===0?'zero':''} ${t.pips!=null?'pp':''}"><span>${esc(t.name)}</span><b>${t.v==null?'\u2013':esc(t.v)}</b>${t.pips!=null?`<small>${FLAKE.repeat(Math.min(2,+t.pips||0))||'0 points'}</small>`:''}</div>`).join('');
 }
 function startClk(s){stopClk();const e=$('clk');let n=s;e.textContent=n;e.classList.add('on');clkI=setInterval(()=>{n--;e.textContent=n;if(n<=5&&n>0)S.t(660,.1,'square',.07);if(n<=0){S.up();clearInterval(clkI);clkI=setTimeout(stopClk,2500)}},1000)}
