@@ -274,7 +274,10 @@ function mix(n,str){const a=[...Array(n).keys()],r=seed(str);for(let k=0;k<9;k++
 /* the order snowballs melt in: mixed up, but the middle of the picture tends to clear before the edges */
 function snowOrder(name){const r=seed(name+'snow');for(let i=0;i<9;i++)r();const k=[...Array(49).keys()].map(c=>{const x=c%7,y=Math.floor(c/7);return {c,v:r()+(x>0&&x<6&&y>0&&y<6?0:.42)}});return k.sort((a,b)=>a.v-b.v).map(q=>q.c)}
 const MELT=[7,10,14,19,26,38];
-let quiz=norm(LS.get('quiz'))||clone(DD_DEFAULT);
+/* saved rounds that were never edited give way to the ones that replaced them: hash of the old round -> its place in the built-in list */
+const oldR={4083694881:2,2339956395:5,329564392:8,2054842978:10,1397536373:11};
+const swap=d=>d&&d.map(r=>{const s=[r.title||'',r.q||'',r.text||''].join('|');let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h in oldR?clone(DD_DEFAULT[oldR[h]]):r});
+let quiz=swap(norm(LS.get('quiz')))||clone(DD_DEFAULT);
 
 /* ---------- game state, kept on the host's phone ---------- */
 const ST0={mode:'title',teams:['Team 1','Team 2','Team 3','Team 4'].map(name=>({name,adj:0,star:null})),door:null,qi:0,step:0,shown:false,run:false,guess:{},opened:[],log:[],timer:null,fx:null};
@@ -418,7 +421,7 @@ if(gmAt){
 
 /* ---------- sound, all made in the browser ---------- */
 const S={c:null,
- init(){try{this.c=this.c||new(window.AudioContext||window.webkitAudioContext)();this.c.resume&&this.c.resume()}catch(e){}},
+ init(){try{this.c=this.c||new(window.AudioContext||window.webkitAudioContext)();this.c.resume&&this.c.resume();this.load()}catch(e){}},
  t(f,d,ty,v,at,to){const c=this.c;if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)},
  pluck(f,at,v){this.t(f,.5,'triangle',v||.25,at);this.t(f*2,.25,'sine',.08,at)},
  door(){this.t(95,1.1,'sawtooth',.07,.5,190);this.t(140,.12,'square',.12,1.75);[523,659,784,1047].forEach((f,i)=>this.pluck(f,1.8+i*.1))},
@@ -431,6 +434,17 @@ const S={c:null,
  win(){[[523,0],[523,.18],[523,.36],[698,.54],[880,.9],[784,1.08],[698,1.26],[1047,1.5]].forEach(([f,a])=>{this.pluck(f,a,.26);this.t(f/2,.3,'square',.05,a)});[698,880,1047].forEach(f=>this.t(f,2,'triangle',.1,1.6))},
  up(){[392,311,392,311].forEach((f,i)=>this.t(f,.2,'square',.12,i*.2))}
 };
+
+/* recorded effects from sfx/. Until one has loaded, or if it can't, the simple version above plays instead */
+Object.assign(S,{raw:{},fx:{},wait:{},names:['door','next','snow','clue','show','point','star','win','up','tock'],
+ fetch(){this.names.forEach(n=>{this.raw[n]=this.raw[n]||fetch('sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>null)})},
+ load(){const c=this.c;if(!c)return;this.fetch();for(const n in this.raw)this.wait[n]=this.wait[n]||this.raw[n].then(b=>b&&new Promise(y=>{const p=c.decodeAudioData(b,y,()=>y(null));p&&p.catch&&p.catch(()=>y(null))})).then(b=>{this.fx[n]=b||null}).catch(()=>{this.fx[n]=null})},
+ file(n,rate){const c=this.c,b=this.fx[n];if(!c||!b)return null;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;if(rate)s.playbackRate.value=rate;s.connect(g);g.connect(c.destination);s.start();return g},
+ tock(){this.file('tock')||this.t(660,.1,'square',.07)}});
+['door','next','snow','clue','show','point','star','win','up'].forEach(n=>{const simple=S[n];
+ const play=a=>{const g=S.file(n);if(!g)return simple.apply(S,a);if(S.now)try{S.now.gain.setTargetAtTime(0,S.c.currentTime,.06)}catch(e){}S.now=g};
+ S[n]=(...a)=>{const f=n;if(!S.c||f in S.fx||!S.wait[f])return play(a);let done=0;const go=()=>{if(!done){done=1;play(a)}};S.wait[f].then(go);setTimeout(go,900)}});
+if(location.hash==='#board')S.fetch();
 
 /* ---------- TV board ---------- */
 let bs=null,got=false,lastRx=0,lastFx,lastT,clkI=null,picKey='';
@@ -482,7 +496,7 @@ function renderQ(r,q){
  else h=`<div class="cd" style="min-height:calc(var(--u)*18);font-size:calc(var(--u)*4.2)">${esc(q.q)}</div>`+ans(q.a,q.x);
  e.innerHTML=h;
 }
-function startClk(s){stopClk();const e=$('clk');let n=s;e.textContent=n;e.classList.add('on');clkI=setInterval(()=>{n--;e.textContent=n;if(n<=5&&n>0)S.t(660,.1,'square',.07);if(n<=0){S.up();clearInterval(clkI);clkI=setTimeout(stopClk,2500)}},1000)}
+function startClk(s){stopClk();const e=$('clk');let n=s;e.textContent=n;e.classList.add('on');clkI=setInterval(()=>{n--;e.textContent=n;if(n<=5&&n>0)S.tock();if(n<=0){S.up();clearInterval(clkI);clkI=setTimeout(stopClk,2500)}},1000)}
 function stopClk(){clearInterval(clkI);clearTimeout(clkI);clkI=null;$('clk').classList.remove('on')}
 $('go-b').addEventListener('click',()=>{S.init();S.star();try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch(e){}try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}$('go').classList.add('off')});
 setInterval(()=>{if(view==='board')$('lag').classList.toggle('on',got&&Date.now()-lastRx>7000)},1000);
@@ -607,7 +621,7 @@ route();
 /* master question list: see master.js */
 if(gmAt){
  window.MasterGame={game:gmAt,view:()=>view,get:()=>quiz,save:()=>save(),unsaved:()=>dirty,playing:()=>st.mode!=='title',
-  set(d){const n=norm(d);if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('quiz',n);LS.del('draft');renderEdit();renderHost();send();return true}};
+  set(d){const n=swap(norm(d));if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('quiz',n);LS.del('draft');renderEdit();renderHost();send();return true}};
  const s=document.createElement('script');s.src='../master.js';document.body.append(s);
 }
 }

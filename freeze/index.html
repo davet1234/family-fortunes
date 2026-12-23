@@ -251,7 +251,10 @@ function parseList(q){
   const i=m[1].indexOf('>');return i<1?null:{c:m[1].slice(0,i).trim(),t:m[1].slice(i+1).trim(),n};
  }).filter(Boolean);
 }
-let quiz=norm(LS.get('quiz'))||clone(BF_DEFAULT);
+/* saved rounds that were never edited give way to the ones that replaced them: hash of the old round -> its place in the built-in list */
+const oldR={3667818709:11};
+const swap=d=>d&&d.map(r=>{const s=[r.title||'',r.q||'',r.text||''].join('|');let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h in oldR?clone(BF_DEFAULT[oldR[h]]):r});
+let quiz=swap(norm(LS.get('quiz')))||clone(BF_DEFAULT);
 const byKind=k=>quiz.filter(q=>q.k===k);
 
 /* ---------- game state, kept on the host's phone ---------- */
@@ -386,7 +389,7 @@ if(gmAt){
 
 /* ---------- sound, all made in the browser ---------- */
 const S={c:null,
- init(){try{this.c=this.c||new(window.AudioContext||window.webkitAudioContext)();this.c.resume&&this.c.resume()}catch(e){}},
+ init(){try{this.c=this.c||new(window.AudioContext||window.webkitAudioContext)();this.c.resume&&this.c.resume();this.load()}catch(e){}},
  t(f,d,ty,v,at,to){const c=this.c;if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)},
  bell(f,at,v){this.t(f,1.4,'sine',v||.22,at);this.t(f*2.76,.7,'sine',(v||.22)*.3,at)},
  tick(v){this.t(170+v*6,.09,'triangle',.16)},
@@ -397,6 +400,18 @@ const S={c:null,
  win(){[[392,0],[523,.2],[659,.4],[784,.6],[659,.9],[784,1.1],[1047,1.35]].forEach(([f,a])=>{this.bell(f,a,.2);this.t(f/2,.35,'triangle',.14,a)});[523,659,784].forEach(f=>this.t(f,2,'triangle',.1,1.4))},
  up(){[988,740,988,740].forEach((f,i)=>this.t(f,.22,'square',.1,i*.2))}
 };
+
+/* recorded effects from sfx/. Until one has loaded, or if it can't, the simple version above plays instead */
+Object.assign(S,{raw:{},fx:{},wait:{},names:['tick','cold','mid','warm','zero','wrong','sting','win','up','tock'],
+ fetch(){this.names.forEach(n=>{this.raw[n]=this.raw[n]||fetch('sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>null)})},
+ load(){const c=this.c;if(!c)return;this.fetch();for(const n in this.raw)this.wait[n]=this.wait[n]||this.raw[n].then(b=>b&&new Promise(y=>{const p=c.decodeAudioData(b,y,()=>y(null));p&&p.catch&&p.catch(()=>y(null))})).then(b=>{this.fx[n]=b||null}).catch(()=>{this.fx[n]=null})},
+ file(n,rate){const c=this.c,b=this.fx[n];if(!c||!b)return null;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;if(rate)s.playbackRate.value=rate;s.connect(g);g.connect(c.destination);s.start();return g},
+ tock(){this.file('tock')||this.t(660,.1,'square',.07)}});
+['stop','zero','wrong','sting','win','up'].forEach(n=>{const simple=S[n];
+ const play=a=>{const g=S.file(n==='stop'?a[0]<=10?'cold':a[0]<=40?'mid':'warm':n);if(!g)return simple.apply(S,a);if(S.now)try{S.now.gain.setTargetAtTime(0,S.c.currentTime,.06)}catch(e){}S.now=g};
+ S[n]=(...a)=>{const f=n==='stop'?a[0]<=10?'cold':a[0]<=40?'mid':'warm':n;if(!S.c||f in S.fx||!S.wait[f])return play(a);let done=0;const go=()=>{if(!done){done=1;play(a)}};S.wait[f].then(go);setTimeout(go,900)}});
+{const simple=S.tick;S.tick=v=>S.file('tick',.75+v/160)||simple.call(S,v)}
+if(location.hash==='#board')S.fetch();
 
 /* ---------- TV board ---------- */
 let bs=null,held=null,got=false,lastRx=0,lastFx,lastT,lastAtt,run=0,clkI=null,zT=0;
@@ -460,7 +475,7 @@ function renderPlay(s,old){
  $('s-play').classList.toggle('slim',!!p.clues&&p.clues.length>8);$('p-mid').innerHTML=h;fitMid();
  $('p-tms').innerHTML=old.tms.map(t=>`<div class="tm ${t.act&&!dropping?'act':''} ${s.sec==='final'&&t.v===0?'zero':''} ${t.pips!=null?'pp':''}"><span>${esc(t.name)}</span><b>${t.v==null?'\u2013':esc(t.v)}</b>${t.pips!=null?`<small>${FLAKE.repeat(Math.min(2,+t.pips||0))||'0 points'}</small>`:''}</div>`).join('');
 }
-function startClk(s){stopClk();const e=$('clk');let n=s;e.textContent=n;e.classList.add('on');clkI=setInterval(()=>{n--;e.textContent=n;if(n<=5&&n>0)S.t(660,.1,'square',.07);if(n<=0){S.up();clearInterval(clkI);clkI=setTimeout(stopClk,2500)}},1000)}
+function startClk(s){stopClk();const e=$('clk');let n=s;e.textContent=n;e.classList.add('on');clkI=setInterval(()=>{n--;e.textContent=n;if(n<=5&&n>0)S.tock();if(n<=0){S.up();clearInterval(clkI);clkI=setTimeout(stopClk,2500)}},1000)}
 function stopClk(){clearInterval(clkI);clearTimeout(clkI);clkI=null;$('clk').classList.remove('on')}
 $('go-b').addEventListener('click',()=>{S.init();S.sting();try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch(e){}try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}$('go').classList.add('off')});
 setInterval(()=>{if(view==='board')$('lag').classList.toggle('on',got&&Date.now()-lastRx>7000)},1000);
@@ -637,7 +652,7 @@ route();
 /* master question list: see master.js */
 if(gmAt){
  window.MasterGame={game:gmAt,view:()=>view,get:()=>quiz,save:()=>save(),unsaved:()=>dirty,playing:()=>st.mode!=='title',
-  set(d){const n=norm(d);if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('quiz',n);LS.del('draft');renderEdit();renderHost();send();return true}};
+  set(d){const n=swap(norm(d));if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('quiz',n);LS.del('draft');renderEdit();renderHost();send();return true}};
  const s=document.createElement('script');s.src='../master.js';document.body.append(s);
 }
 }
