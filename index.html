@@ -34,10 +34,11 @@ button:focus{outline:5px solid #ffd15c;outline-offset:3px}
  body{overflow:hidden}
  main{max-width:none;width:calc(var(--u)*90);height:100vh;padding:0;justify-content:center;gap:calc(var(--u)*2.4)}
  h1{font-size:calc(var(--u)*5.4)}
- main{width:calc(var(--u)*67);margin-left:calc(50vw - var(--u)*19)}
- .hst{display:block;position:fixed;bottom:0;left:calc(50vw - var(--u)*49);height:calc(var(--u)*41);width:auto;pointer-events:none}
- nav{grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4)}
- nav a{grid-template-columns:calc(var(--u)*11) 1fr;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.1);border-radius:calc(var(--u)*2);border-width:calc(var(--u)*.4)}
+ main{width:calc(var(--u)*96);padding-bottom:calc(var(--u)*7)}
+ .hst{display:block;position:fixed;bottom:calc(var(--u)*6.5);left:50%;transform:translateX(-54%);height:calc(var(--u)*35);width:auto;pointer-events:none}
+ footer{position:fixed;left:0;right:0;bottom:0;height:calc(var(--u)*7);background:#2b1735}
+ nav{grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4) calc(var(--u)*27)}nav a{min-height:calc(var(--u)*17)}
+ nav a{grid-template-columns:calc(var(--u)*12) 1fr;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.1);border-radius:calc(var(--u)*2);border-width:calc(var(--u)*.4)}
  nav a:focus,nav a:hover{box-shadow:0 0 0 calc(var(--u)*.6) #ffd15c}
  nav img{border-radius:calc(var(--u)*1.2)}
  nav b{font-size:calc(var(--u)*2.9)}nav span{font-size:calc(var(--u)*1.75)}
@@ -45,6 +46,7 @@ button:focus{outline:5px solid #ffd15c;outline-offset:3px}
  button{min-height:0;padding:.5em 1.3em}
 }
 @media(min-width:800px){footer .ad{padding:0;margin:0;font-size:.8em;opacity:.8}}
+@media(min-width:800px) and (orientation:portrait){.hst{display:none}nav{column-gap:calc(var(--u)*2.4)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
