@@ -130,6 +130,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* snow picture */
 .pic{position:relative;width:calc(var(--u)*37);height:calc(var(--u)*37);margin:0 auto;background:#5fb3cf;border:calc(var(--u)*1.2) solid #fff;border-radius:calc(var(--u)*3);overflow:hidden}
 .pic svg{position:absolute;inset:6%;width:88%;height:88%}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pic i{position:absolute;width:22%;height:22%;border-radius:50%;background:#fff;box-shadow:inset calc(var(--u)*-.5) calc(var(--u)*-.6) 0 #d5e7ee;transition:transform .9s cubic-bezier(.6,-.2,.8,.5),opacity .9s}
 .pic i.off{transform:translateY(calc(var(--u)*30)) scale(.7);opacity:0}
 .sw{display:grid;grid-template-columns:calc(var(--u)*40) 1fr;align-items:center;gap:calc(var(--u)*3)}
@@ -234,6 +235,11 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const LS={get(k){try{return JSON.parse(localStorage.getItem('dd.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('dd.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('dd.'+k)}catch(e){}}};
 const COL=['#c9293d','#0f6b62','#2f5fa8','#b4531a','#7a3b69'];
 const PICS=['pudding','robin','cracker','globe','penguin','stocking','sprout','reindeer','candle','skate'];
+/* painted pictures in art/; any name not listed, or that fails to load, uses the drawn version */
+const PAINTED=['robin','pudding','cracker','globe','penguin','stocking','sprout','reindeer'];
+const drawn=window.ddDrawn=p=>`<svg aria-hidden="true"><use href="#p-${p}"/></svg>`;
+const picArt=p=>PAINTED.includes(p)?`<img src="art/${p}.jpg" alt="" data-p="${p}" onerror="this.outerHTML=ddDrawn(this.dataset.p)">`:drawn(p);
+let picsIn=null;const loadPics=()=>{if(!picsIn)picsIn=PAINTED.map(p=>{const i=new Image();i.src=`art/${p}.jpg`;return i})};
 
 /* ---------- round types ---------- */
 const RT={
@@ -399,7 +405,7 @@ function renderQ(r,q){
  if(r.type==='snow'){
   const key=r.d+'/'+q.i;
   if(picKey!==key||!e.querySelector('.pic')){picKey=key;const pic=PICS.includes(q.pic)?q.pic:'robin',o=snowOrder(pic);
-   e.innerHTML=`<div class="sw"><div class="pic"><svg aria-hidden="true"><use href="#p-${pic}"/></svg>${o.map((c,i)=>`<i data-r="${i}" style="left:${(c%7)*14-4}%;top:${Math.floor(c/7)*14-4}%"></i>`).join('')}</div><div class="val lil" id="sv"></div></div>`}
+   e.innerHTML=`<div class="sw"><div class="pic">${picArt(pic)}${o.map((c,i)=>`<i data-r="${i}" style="left:${(c%7)*14-4}%;top:${Math.floor(c/7)*14-4}%"></i>`).join('')}</div><div class="val lil" id="sv"></div></div>`}
   const gone=q.s?49:MELT[Math.max(0,Math.min(5,q.step|0))];
   e.querySelectorAll('.pic i').forEach(b=>b.classList.toggle('off',+b.dataset.r<gone));
   $('sv').innerHTML=q.a!=null?`<span style="display:block;font-size:.38em;line-height:1.1">${esc(q.a)}</span>`:`${esc(q.p)}<small>${q.p===1?'point':'points'}</small>`;return}
@@ -529,7 +535,7 @@ function route(){
  if(view!=='host')stopMelt();
  if(view==='host'){startHost();renderHost();send();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
  if(view==='edit')renderEdit();
- if(view==='board'){startTV();setConn();renderBoard();if(!$('go').classList.contains('off'))$('go-b').focus()}
+ if(view==='board'){loadPics();startTV();setConn();renderBoard();if(!$('go').classList.contains('off'))$('go-b').focus()}
 }
 addEventListener('hashchange',route);
 async function initClaude(){
