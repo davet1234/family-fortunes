@@ -339,7 +339,8 @@ function startTV(){
  tvCode=LS.get('tvcode');if(!/^[A-Z]{4}$/.test(tvCode||'')){tvCode=mk();LS.set('tvcode',tvCode)}
  setConn();
  loadPeer(()=>{if(peer)return;const p=peer=new Peer(PFX+tvCode);
-  p.on('open',()=>{tvLive=true;tvTries=0;linkMsg='';setConn()});
+  p.on('open',()=>{tvLive=true;tvTries=0;linkMsg='';gmShare("tvcode",tvCode);setConn()});
+  p.on('connection',c=>c.on('data',d=>{if(d&&d.goto)gmTV(d.goto)}));
   p.on('connection',c=>c.on('data',onState));
   p.on('disconnected',()=>{tvLive=false;setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}},2000)});
   p.on('error',e=>{const t=e&&e.type;
@@ -360,12 +361,59 @@ function connectTV(force){
  if(!force&&(pending()||Date.now()-lastTry<2000))return; // let a slow TV finish connecting
  lastTry=connStart=Date.now();const old=hconn,c=hconn=peer.connect(PFX+code,{reliable:true});if(old)try{old.close()}catch(e){}
  setConn();
- c.on('open',()=>{if(hconn!==c)return;linkMsg='';setConn();renderHost();send()});
+ c.on('open',()=>{if(hconn!==c)return;linkMsg='';gmShare("code",code);setConn();renderHost();send()});
  c.on('close',()=>{if(hconn===c){hconn=null;setConn();setTimeout(()=>connectTV(false),500)}});
  c.on('error',()=>{if(hconn===c){hconn=null;setConn()}});
 }
 setInterval(()=>{if(view==='host'){if(!linked())connectTV(false);setConn()}},2000);
 function linkNote(){const e=$('lk-n');if(e)e.textContent=linkMsg}
+
+/* ---------- moving between the four games (only where they sit side by side) ---------- */
+const GMS=[["showdown","Family Showdown"],["freeze","The Big Freeze"],["doors","Doors of December"],["pub","The Reindeer\u2019s Rest"]];
+const gmAt=(location.pathname.match(/\/(showdown|freeze|doors|pub)\/[^\/]*$/)||[])[1];
+/* all four games use the same code, so it only has to be typed in once */
+function gmShare(k,v){if(gmAt&&v)["ff","bf","dd","rr"].forEach(g=>{try{localStorage.setItem(g+"."+k,JSON.stringify(v))}catch(e){}})}
+function gmTV(g){if(gmAt&&g!==gmAt&&GMS.some(x=>x[0]===g))location.replace("../"+g+"/#board")}
+function gmGo(g){
+ const was=linked();gmShare("code",code);
+ if(was)try{hconn.send({goto:g})}catch(e){}
+ setTimeout(()=>location.replace("../"+g+"/#host"),was?500:0);
+}
+if(gmAt){
+ const q=s=>document.querySelector(s),css=document.createElement("style");
+ css.textContent=`.gm-tv,.gm-st{color:#fff;text-decoration:none;background:rgba(0,0,0,.62);border:calc(var(--u)*.25) solid rgba(255,255,255,.75);border-radius:calc(var(--u)*3);font-size:calc(var(--u)*1.9);line-height:1.2;padding:calc(var(--u)*.7) calc(var(--u)*1.8);white-space:nowrap}
+.gm-tv{position:absolute;right:0;bottom:0;z-index:5}.gm-st{display:inline-block;margin-top:calc(var(--u)*2.5)}
+.gm-tv:focus,.gm-st:focus{outline:calc(var(--u)*.5) solid #ffd15c;outline-offset:calc(var(--u)*.3)}
+#s-intro:not(.w) .gm-tv{display:none}
+#b-title .gm-tv{bottom:calc(var(--u)*-1);font-size:calc(var(--u)*1.6)}
+@media(max-width:560px){#v-host .in h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#v-host #pill,#v-host #h-conn{margin-right:auto}}
+.gm-b{font:700 15px/1.2 system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5);border-radius:99px;min-height:40px;padding:8px 14px;cursor:pointer}
+.gm-p{position:fixed;inset:0;z-index:50;background:rgba(10,8,20,.82);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}.gm-p.on{display:flex}
+.gm-p>div{width:100%;max-width:440px;margin:auto;background:#fff;color:#221a2b;border-radius:20px;padding:18px;font:500 16px/1.4 system-ui,sans-serif}
+.gm-p h2{margin:0 0 4px;font:800 22px/1.2 system-ui,sans-serif;color:#221a2b}.gm-p p{margin:0 0 14px;color:#4d4359}
+.gm-p button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;margin:0 0 10px;padding:8px 14px 8px 8px;border:2px solid #cfc7d8;border-radius:14px;background:#fff;color:#221a2b;font:700 18px/1.2 system-ui,sans-serif;text-align:left;cursor:pointer}
+.gm-p button:disabled{background:#efebf3;color:#6a6076;cursor:default}.gm-p img{width:54px;height:54px;border-radius:10px;object-fit:cover;flex:none}
+.gm-p .x{justify-content:center;margin:0;padding:8px;background:#3b2147;border-color:#3b2147;color:#fff}`;
+ document.head.append(css);
+ const link=c=>{const a=document.createElement("a");a.className=c;a.href="../";a.textContent="All games";return a};
+ /* TV: on the start, title and winner screens */
+ const st=q("#go,#b-start"),sa=link("gm-st"),sw=document.createElement("div");sw.append(sa);st.append(sw);
+ document.querySelectorAll("#s-title,#s-win,#s-intro,#b-wait,#b-title,#b-win").forEach(e=>e.append(link("gm-tv")));
+ addEventListener("keydown",e=>{
+  if(view!=="board"||(e.key!=="ArrowDown"&&e.key!=="ArrowUp"))return;
+  const off=st.classList.contains("off"),b=st.querySelector("button"),t=off?[...document.querySelectorAll(".gm-tv")].find(a=>a.offsetParent):e.key==="ArrowDown"?sa:b;
+  if(!t)return;e.preventDefault();if(off&&e.key==="ArrowUp")t.blur();else t.focus();
+ });
+ /* phone: opening page, then the list in the controller */
+ const hp=q("#v-home .pick");if(hp){const a=link("pick"),s=document.createElement("small");s.textContent="Back to the list";a.append(s);hp.parentNode.append(a)}
+ const p=document.createElement("div");p.className="gm-p";p.innerHTML='<div role="dialog" aria-label="All games"><h2>All games</h2><p></p></div>';const box=p.firstChild;
+ GMS.forEach(([g,n])=>{const b=document.createElement("button"),i=document.createElement("img");i.src="../art/"+g+".jpg";i.alt="";b.append(i,n+(g===gmAt?" (playing now)":""));b.disabled=g===gmAt;b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.disabled=true);b.lastChild.textContent="Opening\u2026";gmGo(g)};box.append(b)});
+ const x=document.createElement("button");x.className="x";x.textContent="Stay here";x.onclick=()=>p.classList.remove("on");box.append(x);
+ p.onclick=e=>{if(e.target===p)p.classList.remove("on")};q("#v-host").append(p);
+ const b=document.createElement("button");b.className="gm-b";b.textContent="All games";
+ b.onclick=()=>{box.querySelector("p").textContent=linked()?"The TV will switch too. Then press OK on its remote. Scores in this game are kept.":"The TV isn\u2019t linked, so only this phone will switch. Scores in this game are kept.";p.classList.add("on")};
+ q("#v-host .in a").before(b);
+}
 
 
 /* ---------- sound, all made in the browser ---------- */
