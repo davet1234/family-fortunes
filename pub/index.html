@@ -26,13 +26,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sgn::before,.sgn::after{content:"";position:absolute;top:-51px;height:46px;width:5px;background:var(--brass)}.sgn::before{left:18%}.sgn::after{right:18%}
 @keyframes swg{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
 .sgn>img{height:220px;display:block;margin:0 auto}
-.sgn h1{margin:4px 0 0;font:400 clamp(28px,8vw,46px)/1.05 'Alfa Slab One',Rockwell,serif;color:#fff}
+.sgn h1{margin:6px 0 0}.sgn h1 img{display:block;width:100%;max-width:440px;margin:0 auto}
 #v-home p{font-size:19px;margin:22px auto;max-width:30em}
 .picks{display:grid;gap:12px;max-width:440px;margin:0 auto}
 .pick{display:block;background:var(--card);border-radius:14px;padding:14px 20px;text-decoration:none;color:var(--ink);font-weight:700;font-size:22px}
 .pick small{display:block;font-weight:500;font-size:16px;color:var(--mute)}
 </style>
-<div class="sgn"><img src="art/reindeer.jpg" alt=""><h1>The Reindeer’s Rest</h1></div>
+<div class="sgn"><img src="art/reindeer.jpg" alt=""><h1><img src="art/logo.webp" alt="The Reindeer’s Rest"></h1></div>
 <p>A Christmas pub quiz without the walk home. Pens and paper needed.</p>
 <div class="picks">
 <a class="pick" href="#board">TV board<small>Open this on the TV</small></a>
@@ -78,8 +78,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .scr{display:none;position:relative;width:calc(var(--u)*96);height:calc(var(--u)*53)}.scr.on{display:block}
 #s-title{text-align:center}
 #s-title .sgn{margin-top:calc(var(--u)*2.4);padding:calc(var(--u)*1) calc(var(--u)*5) calc(var(--u)*1.8);border-width:calc(var(--u)*.9);border-radius:calc(var(--u)*3)}
-#s-title .sgn>img{height:calc(var(--u)*27.5)}
-#s-title .sgn h1{font-size:calc(var(--u)*6.4)}
+#s-title .sgn>img{height:calc(var(--u)*21.6)}
+#s-title .sgn h1{margin:0 0 calc(var(--u)*-1)}#s-title .sgn h1 img{width:calc(var(--u)*56);max-width:none}
 .msg{margin:calc(var(--u)*2.2) 0 0;font-size:calc(var(--u)*2.6)}.msg span{display:inline-block;background:var(--card);color:var(--ink);border-radius:9em;padding:.35em 1.2em}.msg b{color:var(--berry);letter-spacing:.14em;font-size:1.3em}
 .mid{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2.4)}
 #s-intro .mid{align-items:center;text-align:center;bottom:calc(var(--u)*9);gap:calc(var(--u)*1.7)}
@@ -123,7 +123,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 <div class="wal t" id="wal"></div>
 <div class="stg">
-<div class="scr on" id="s-title"><div class="sgn"><img src="art/reindeer.jpg" alt=""><h1>The Reindeer’s Rest</h1></div><p class="msg" id="t-msg"></p></div>
+<div class="scr on" id="s-title"><div class="sgn"><img src="art/reindeer.jpg" alt=""><h1><img src="art/logo.webp" alt="The Reindeer’s Rest"></h1></div><p class="msg" id="t-msg"></p></div>
 <div class="scr" id="s-intro"><div class="mid" id="i-m"></div></div>
 <div class="scr" id="s-q"><div class="hdr"><b class="slab" id="q-t"></b><span id="q-n"></span></div><div id="q-m"></div></div>
 <div class="scr" id="s-score"><div class="chk" id="chk"></div></div>
@@ -413,7 +413,7 @@ function runPins(u,lead=.25){const d=document.querySelectorAll('.pins i');if(!d.
 /* painted signs in art/; the drawn version steps in if one fails to load */
 const drawn=window.rrDrawn=p=>`<svg aria-hidden="true"><use href="#s-${p}"/></svg>`;
 const picArt=p=>{p=PIC.includes(p)?p:'ships';return `<img src="art/${p}.jpg" alt="" data-p="${p}" onerror="this.outerHTML=rrDrawn(this.dataset.p)">`};
-let picsIn=null;const loadPics=()=>{if(!picsIn)picsIn=[...PIC,'pub','reindeer','jukebox','trophy'].map(p=>{const i=new Image();i.src=`art/${p}.${p==='trophy'?'webp':'jpg'}`;return i})};
+let picsIn=null;const loadPics=()=>{if(!picsIn)picsIn=[...PIC,'pub','reindeer','jukebox','trophy','logo'].map(p=>{const i=new Image();i.src=`art/${p}.${p==='trophy'||p==='logo'?'webp':'jpg'}`;return i})};
 const juk=n=>`<div class="juk"><img src="art/jukebox.jpg" alt="">${n?`<div class="mat slab">${n}</div>`:''}</div>`;
 const sign=p=>`<div class="sgn"><div class="in-s">${picArt(p)}</div></div>`;
 function renderBoard(){
