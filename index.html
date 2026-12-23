@@ -18,7 +18,7 @@ main{position:relative;min-height:100vh;padding:22px 16px 40px;display:flex;flex
 h1{font:400 40px/1 'Lilita One',Impact,sans-serif;margin:0;text-align:center}
 nav{display:grid;gap:14px}
 nav a{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;border-radius:20px;padding:12px 16px 12px 12px;text-decoration:none;color:#fff;border:4px solid transparent}
-nav svg{width:100%;aspect-ratio:1;border-radius:12px;display:block}
+nav img{width:100%;aspect-ratio:1;border-radius:12px;display:block;object-fit:cover}
 nav b{display:block;font:400 25px/1.05 'Lilita One',Impact,sans-serif;margin-bottom:5px}
 .a{background:#1439a8}.b{background:#a3243a}.c{background:#a9dccd;color:#3a1d10}.d{background:#14493a}
 nav a:focus,nav a:hover{outline:none;border-color:#ffd15c;box-shadow:0 0 0 5px #ffd15c;transform:scale(1.025)}
@@ -35,7 +35,7 @@ button:focus{outline:5px solid #ffd15c;outline-offset:3px}
  nav{grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4)}
  nav a{grid-template-columns:calc(var(--u)*13) 1fr;gap:calc(var(--u)*2);padding:calc(var(--u)*1.4);padding-right:calc(var(--u)*2);border-radius:calc(var(--u)*2);border-width:calc(var(--u)*.4)}
  nav a:focus,nav a:hover{box-shadow:0 0 0 calc(var(--u)*.6) #ffd15c}
- nav svg{border-radius:calc(var(--u)*1.2)}
+ nav img{border-radius:calc(var(--u)*1.2)}
  nav b{font-size:calc(var(--u)*3.6)}nav span{font-size:calc(var(--u)*2)}
  footer{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*2.4);font-size:calc(var(--u)*2)}footer p{margin:0}
  button{min-height:0;padding:.5em 1.3em}
@@ -47,10 +47,10 @@ button:focus{outline:5px solid #ffd15c;outline-offset:3px}
 <main>
 <h1>Pick a game</h1>
 <nav id="n">
-<a class="a" data-g="showdown/"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0H100V100H0Z" fill="#0b1f6e"/><g fill="#3a72ff"><path d="M10 14H90V32H10Z"/><path d="M10 40H90V58H10Z"/></g><path d="M10 66H90V84H10Z" fill="#06123a"/><g fill="#f6c343"><path d="M70 14H90V32H70ZM70 40H90V58H70Z"/><circle cx="50" cy="75" r="7"/></g></svg><div><b>Family Showdown</b><span>Two families, top answers, three strikes</span></div></a>
-<a class="b" data-g="freeze/"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0H100V100H0Z" fill="#2b9cc0"/><path d="M50 0H100V100H50Z" fill="#d1492e"/><path d="M39 20Q39 9 50 9T61 20V60A19 19 0 1 1 39 60Z" fill="#fff"/><circle cx="50" cy="75" r="13" fill="#8c1c2f"/><path d="M45 44H55V74H45Z" fill="#8c1c2f"/></svg><div><b>The Big Freeze</b><span>Right answers, lowest score wins</span></div></a>
-<a class="c" data-g="doors/"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0H100V100H0Z" fill="#7fc9b4"/><path d="M14 44H86V92H14Z" fill="#bd7136"/><path d="M50 8 96 46H4Z" fill="#fff"/><path d="M50 18 80 42H20Z" fill="#96501f"/><path d="M22 54H38V88H22Z" fill="#c9293d"/><path d="M42 54H58V88H42Z" fill="#ffe9a6"/><path d="M62 54H78V88H62Z" fill="#2f5fa8"/><path d="M0 90H100V100H0Z" fill="#fff"/></svg><div><b>Doors of December</b><span>Twelve doors, ten kinds of puzzle</span></div></a>
-<a class="d" data-g="pub/"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0H100V100H0Z" fill="#0f3a2e"/><path d="M28 0V22M72 0V22" stroke="#d9a441" stroke-width="4"/><rect x="10" y="20" width="80" height="66" rx="10" fill="#8a1f2d" stroke="#d9a441" stroke-width="5"/><path d="M38 44Q28 40 26 28M62 44Q72 40 74 28" fill="none" stroke="#d3a56d" stroke-width="4" stroke-linecap="round"/><path d="M50 40Q66 40 64 58 62 78 50 78T36 58Q34 40 50 40Z" fill="#a87044"/><ellipse cx="50" cy="66" rx="6" ry="5" fill="#1f1a17"/><circle cx="43" cy="54" r="2.6" fill="#1f1a17"/><circle cx="57" cy="54" r="2.6" fill="#1f1a17"/></svg><div><b>The Reindeer’s Rest</b><span>Pub quiz with pens, paper and a broken music box</span></div></a>
+<a class="a" data-g="showdown/"><img src="art/showdown.jpg" alt=""><div><b>Family Showdown</b><span>Two families, top answers, three strikes</span></div></a>
+<a class="b" data-g="freeze/"><img src="art/freeze.jpg" alt=""><div><b>The Big Freeze</b><span>Right answers, lowest score wins</span></div></a>
+<a class="c" data-g="doors/"><img src="art/doors.jpg" alt=""><div><b>Doors of December</b><span>Twelve doors, ten kinds of puzzle</span></div></a>
+<a class="d" data-g="pub/"><img src="art/pub.jpg" alt=""><div><b>The Reindeer’s Rest</b><span>Pub quiz with pens, paper and a broken jukebox</span></div></a>
 </nav>
 <footer><p id="m"></p><button id="sw"></button></footer>
 </main>

@@ -46,11 +46,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 <g id="flake"><path d="M0-46V46M-40-23 40 23M-40 23 40-23M-12-40 0-28 12-40M-12 40 0 28 12 40M-41-9-26-14-29-30M41 9 26 14 29 30M-41 9-26 14-29 30M41-9 26-14 29-30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
 </defs></svg>
 
-<section id="v-board" class="view">
+<section id="v-board" class="view nt">
 <style>
 #v-board{--u:min(1vw,1.7778vh);position:fixed;inset:0;overflow:hidden;background:linear-gradient(#8c1c2f,#d1492e 60%,#f0935a);color:var(--ink);font-size:calc(var(--u)*2)}
 #cold{position:absolute;inset:0;background:linear-gradient(#0d4f70,#2b9cc0 55%,#a9e2f0);opacity:.3;transition:opacity .15s linear}
 #v-board .scene{height:calc(var(--u)*15)}
+.nite{position:absolute;inset:0;background:#16294a url(art/village.jpg) center bottom/cover;display:none}
+#v-board.nt .nite{display:block}#v-board.nt .scene{display:none}
 .flk{position:absolute;inset:0;pointer-events:none}
 .flk i{position:absolute;top:-3%;width:calc(var(--u)*.7);height:calc(var(--u)*.7);border-radius:50%;background:#fff;opacity:.8;animation:fall 10s linear infinite}
 @keyframes fall{to{transform:translate(calc(var(--u)*3),calc(100vh + 5vh))}}
@@ -129,7 +131,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .go button:focus{outline:calc(var(--u)*.6) solid #fff;outline-offset:calc(var(--u)*.6)}
 .go p{margin:0;font-size:calc(var(--u)*2.1)}
 </style>
-<div id="cold"></div>
+<div id="cold"></div><div class="nite"></div>
 <svg class="scene" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#village"/></svg>
 <div class="flk" id="flk"></div>
 <div class="stg">
@@ -356,7 +358,7 @@ function drop(a,id){
 const show=n=>document.querySelectorAll('#v-board .scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+n));
 function renderBoard(){
  const s=bs;if(!s)return;
- const m=s.mode==='play'&&s.p?'play':s.mode==='pick'&&s.opts?'pick':['scores','win'].includes(s.mode)?s.mode:'title';show(m);
+ const m=s.mode==='play'&&s.p?'play':s.mode==='pick'&&s.opts?'pick':['scores','win'].includes(s.mode)?s.mode:'title';show(m);$('v-board').classList.toggle('nt',m==='title'||m==='win');
  if(m!=='play'){$('cold').style.opacity=m==='win'?.85:.3}
  if(m==='play')renderPlay(s,held&&held.p?held.p:s.p);
  if(m==='scores')$('sc-rows').innerHTML=s.teams.map((t,i)=>({t,i})).sort((a,b)=>a.t.out-b.t.out||b.t.stars-a.t.stars).map(({t})=>`<div class="${t.out?'out':''}"><span>${esc(t.name)}</span><span>${t.out?'Thawed out':esc(t.stars)+' '+FLAKE}</span></div>`).join('');

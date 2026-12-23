@@ -22,17 +22,17 @@ button,input,select,textarea{font:inherit;color:inherit}
 <section id="v-home" class="view">
 <style>
 #v-home{min-height:100vh;background:var(--deep);color:#fff;padding:0 16px 40px;text-align:center}
-.sgn{position:relative;display:inline-block;margin-top:44px;background:var(--berry);border:7px solid var(--brass);border-radius:26px;padding:12px 26px 20px;transform-origin:50% -44px;animation:swg 5s ease-in-out infinite}
+.sgn{position:relative;display:inline-block;margin-top:44px;background:var(--berry);border:7px solid var(--brass);border-radius:26px;background:#761923;padding:12px 26px 20px;transform-origin:50% -44px;animation:swg 5s ease-in-out infinite;overflow:visible}
 .sgn::before,.sgn::after{content:"";position:absolute;top:-51px;height:46px;width:5px;background:var(--brass)}.sgn::before{left:18%}.sgn::after{right:18%}
 @keyframes swg{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
-.sgn svg{width:170px;height:170px;display:block;margin:0 auto}
+.sgn>img{height:220px;display:block;margin:0 auto}
 .sgn h1{margin:4px 0 0;font:400 clamp(28px,8vw,46px)/1.05 'Alfa Slab One',Rockwell,serif;color:#fff}
 #v-home p{font-size:19px;margin:22px auto;max-width:30em}
 .picks{display:grid;gap:12px;max-width:440px;margin:0 auto}
 .pick{display:block;background:var(--card);border-radius:14px;padding:14px 20px;text-decoration:none;color:var(--ink);font-weight:700;font-size:22px}
 .pick small{display:block;font-weight:500;font-size:16px;color:var(--mute)}
 </style>
-<div class="sgn"><svg aria-hidden="true"><use href="#deer"/></svg><h1>The Reindeer’s Rest</h1></div>
+<div class="sgn"><img src="art/reindeer.jpg" alt=""><h1>The Reindeer’s Rest</h1></div>
 <p>A Christmas pub quiz without the walk home. Pens and paper needed.</p>
 <div class="picks">
 <a class="pick" href="#board">TV board<small>Open this on the TV</small></a>
@@ -61,13 +61,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 #v-board{--u:min(1vw,1.7778vh);position:fixed;inset:0;overflow:hidden;background:var(--deep);color:#fff;font-size:calc(var(--u)*2.4)}
 .slab{font-family:'Alfa Slab One',Rockwell,serif;font-weight:400}
-.wal{position:absolute;left:0;right:0;bottom:0;height:calc(50vh - var(--u)*18.5);background:#0f3a2e repeating-linear-gradient(90deg,transparent 0 calc(var(--u)*7.6),#1b5a47 calc(var(--u)*7.6) calc(var(--u)*8)),repeating-linear-gradient(transparent 0 calc(var(--u)*3.6),#1b5a47 calc(var(--u)*3.6) calc(var(--u)*4));background-blend-mode:normal;border-top:calc(var(--u)*.9) solid var(--brass)}
-.wal::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 calc(var(--u)*3.6),#1b5a47 calc(var(--u)*3.6) calc(var(--u)*4))}
+.wal{position:absolute;inset:0;background:var(--deep) url(art/pub.jpg) center/cover}
+.wal::after{content:"";position:absolute;inset:0;background:#0f2a22;opacity:.8}
+.wal.t::after{opacity:.3}.wal.i::after{opacity:.74}
+/* jukebox */
+.juk{position:relative;border:calc(var(--u)*.9) solid var(--brass);border-radius:calc(var(--u)*2);background:#24443a;width:calc(var(--u)*27);height:calc(var(--u)*36.2)}
+.juk img{display:block;width:100%;height:100%;object-fit:cover;border-radius:calc(var(--u)*1.1)}
+.juk.on img{animation:shk .42s linear infinite}
+@keyframes shk{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg) translateY(calc(var(--u)*-.35))}}
+.qb.mu{grid-template-columns:calc(var(--u)*27) 1fr;row-gap:calc(var(--u)*1.7);column-gap:calc(var(--u)*4)}.qb.mu .juk{grid-column:1;grid-row:1/span 3}.qb.mu .qt,.qb.mu .aw{grid-column:2}
+.qb.mu .qt{font-size:calc(var(--u)*3.8);padding-inline:calc(var(--u)*2.8)}.qb.mu .qt.sm{font-size:calc(var(--u)*2.9);padding-block:calc(var(--u)*1.7)}.qb.mu .aw{font-size:calc(var(--u)*4.2);padding:calc(var(--u)*1.5) calc(var(--u)*2.8)}.qb.mu .aw.lng{font-size:calc(var(--u)*3.3)}
+.qb.mu .mat{position:absolute;left:calc(var(--u)*-2);top:calc(var(--u)*-3);width:calc(var(--u)*11);height:calc(var(--u)*11);font-size:calc(var(--u)*5.6)}
+#s-intro .mid.mu{display:grid;grid-template-columns:calc(var(--u)*27) 1fr;column-gap:calc(var(--u)*4);text-align:left;bottom:0}.mid.mu>div:last-child{display:grid;gap:calc(var(--u)*1.7);justify-items:start}#s-intro .mid.mu h1{font-size:calc(var(--u)*6.8)}#s-intro .mid.mu p{font-size:calc(var(--u)*2.9)}
+.champ{height:calc(var(--u)*19);width:calc(var(--u)*19);flex:none;object-fit:cover;object-position:50% 20%;border-radius:50%;border:calc(var(--u)*.9) solid var(--brass)}
 .stg{position:absolute;inset:0;display:grid;place-items:center}
 .scr{display:none;position:relative;width:calc(var(--u)*96);height:calc(var(--u)*53)}.scr.on{display:block}
 #s-title{text-align:center}
-#s-title .sgn{margin-top:calc(var(--u)*3.5);padding:calc(var(--u)*1.5) calc(var(--u)*5) calc(var(--u)*2.5);border-width:calc(var(--u)*.9);border-radius:calc(var(--u)*3)}
-#s-title .sgn svg{width:calc(var(--u)*20);height:calc(var(--u)*20)}
+#s-title .sgn{margin-top:calc(var(--u)*2.4);padding:calc(var(--u)*1) calc(var(--u)*5) calc(var(--u)*1.8);border-width:calc(var(--u)*.9);border-radius:calc(var(--u)*3)}
+#s-title .sgn>img{height:calc(var(--u)*27.5)}
 #s-title .sgn h1{font-size:calc(var(--u)*6.4)}
 .msg{margin:calc(var(--u)*2.2) 0 0;font-size:calc(var(--u)*2.6)}.msg span{display:inline-block;background:var(--card);color:var(--ink);border-radius:9em;padding:.35em 1.2em}.msg b{color:var(--berry);letter-spacing:.14em;font-size:1.3em}
 .mid{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2.4)}
@@ -110,9 +121,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .go.off{display:none}.go button{border:0;border-radius:9em;background:var(--brass);color:var(--ink);font-weight:700;font-size:calc(var(--u)*5);padding:.4em 1.1em;cursor:pointer}
 .go button:focus{outline:calc(var(--u)*.6) solid #fff;outline-offset:calc(var(--u)*.6)}.go p{margin:0;font-size:calc(var(--u)*2.3)}
 </style>
-<div class="wal"></div>
+<div class="wal t" id="wal"></div>
 <div class="stg">
-<div class="scr on" id="s-title"><div class="sgn"><svg aria-hidden="true"><use href="#deer"/></svg><h1>The Reindeer’s Rest</h1></div><p class="msg" id="t-msg"></p></div>
+<div class="scr on" id="s-title"><div class="sgn"><img src="art/reindeer.jpg" alt=""><h1>The Reindeer’s Rest</h1></div><p class="msg" id="t-msg"></p></div>
 <div class="scr" id="s-intro"><div class="mid" id="i-m"></div></div>
 <div class="scr" id="s-q"><div class="hdr"><b class="slab" id="q-t"></b><span id="q-n"></span></div><div id="q-m"></div></div>
 <div class="scr" id="s-score"><div class="chk" id="chk"></div></div>
@@ -259,7 +270,7 @@ function pub(){
  const o={v:'rr1',mode:st.mode,play:st.play,timer:st.timer,fx:st.fx},R=quiz.rounds[st.r];
  const table=()=>{const done=quiz.rounds.map((_,r)=>r).filter(r=>st.teams.some((_,t)=>mark(r,t)!=null));return {n:done.map(r=>r+1),rows:order().map(t=>({name:st.teams[t].name,c:done.map(r=>({v:mark(r,t),j:dbl(r,t)===2})),s:total(t)}))}};
  if(st.mode==='round'&&R){const g=stage(),l=QS(),q=l[g.i];Object.assign(o,{k:g.k,rn:st.r+1,rt:quiz.rounds.length,title:R.title,n:l.length});
-  if(g.k==='intro'){o.intro=R.intro;o.jk=st.teams.filter(t=>t.joker===st.r).map(t=>t.name)}
+  if(g.k==='intro'){o.intro=R.intro;o.mu=l.some(q=>q.tune||q.clip);o.jk=st.teams.filter(t=>t.joker===st.r).map(t=>t.name)}
   if(q)o.q={i:g.i,q:q.q,pic:q.pic||null,tune:!!(q.tune||q.clip),pts:q.pts,a:g.k==='a'?q.a:null,x:g.k==='a'?q.x:''};
   if(g.k==='recap')o.list=l.map(q=>({q:q.q,pic:q.pic||null}));
   if(g.k==='marks')o.max=outOf(st.r);
@@ -396,19 +407,22 @@ function onState(m){
  if(s.play?.id!==lastP){lastP=s.play?.id;unpin();const cl=s.play&&String(s.play.s).startsWith('clip:')&&clips[s.play.s.slice(5)];if(cl){S.clip(cl);runPins({len:cl.len,dark:cl.dark,v:[[]]},0)}else{const u=s.play&&music(s.play.s);if(u){S.music(u);runPins(u)}else S.stop()}}
  if(s.timer?.id!==lastT){lastT=s.timer?.id;s.timer?startClk(Math.min(600,+s.timer.s||30)):stopClk()}
 }
-function unpin(){pin.forEach(clearTimeout);pin=[];document.querySelectorAll('.pins i').forEach(e=>e.classList.remove('on'))}
-function runPins(u,lead=.25){const d=document.querySelectorAll('.pins i');if(!d.length)return;const dark=u.v[0].filter(x=>x.k==='mute').map(x=>x.t);for(let i=0;i<d.length;i++){const t=i/d.length*u.len;if(dark.length&&t>=dark[0]-.05)continue;if(u.dark&&t>=u.dark[0]&&t<u.dark[1])continue;pin.push(setTimeout(()=>{d[i].classList.add('on')},(t+lead)*1000))}pin.push(setTimeout(unpin,(u.len+1.2)*1000))}
+const rock=on=>document.querySelectorAll('.qb .juk').forEach(e=>e.classList.toggle('on',on));
+function unpin(){rock(false);pin.forEach(clearTimeout);pin=[];document.querySelectorAll('.pins i').forEach(e=>e.classList.remove('on'))}
+function runPins(u,lead=.25){const d=document.querySelectorAll('.pins i');if(!d.length)return;rock(true);const dark=u.v[0].filter(x=>x.k==='mute').map(x=>x.t);for(let i=0;i<d.length;i++){const t=i/d.length*u.len;if(dark.length&&t>=dark[0]-.05)continue;if(u.dark&&t>=u.dark[0]&&t<u.dark[1])continue;pin.push(setTimeout(()=>{d[i].classList.add('on')},(t+lead)*1000))}pin.push(setTimeout(unpin,(u.len+1.2)*1000))}
 /* painted signs in art/; the drawn version steps in if one fails to load */
 const drawn=window.rrDrawn=p=>`<svg aria-hidden="true"><use href="#s-${p}"/></svg>`;
 const picArt=p=>{p=PIC.includes(p)?p:'ships';return `<img src="art/${p}.jpg" alt="" data-p="${p}" onerror="this.outerHTML=rrDrawn(this.dataset.p)">`};
-let picsIn=null;const loadPics=()=>{if(!picsIn)picsIn=PIC.map(p=>{const i=new Image();i.src=`art/${p}.jpg`;return i})};
+let picsIn=null;const loadPics=()=>{if(!picsIn)picsIn=[...PIC,'pub','reindeer','jukebox'].map(p=>{const i=new Image();i.src=`art/${p}.jpg`;return i})};
+const juk=n=>`<div class="juk"><img src="art/jukebox.jpg" alt="">${n?`<div class="mat slab">${n}</div>`:''}</div>`;
 const sign=p=>`<div class="sgn"><div class="in-s">${picArt(p)}</div></div>`;
 function renderBoard(){
  const s=bs;if(!s)return;
  const scr=s.mode==='round'?(s.k==='intro'?'intro':s.k==='score'?'score':'q'):s.mode==='tie'&&s.q?'q':s.mode==='win'?'intro':'title';
  document.querySelectorAll('#v-board .scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+scr));
- if(s.mode==='win'){$('i-m').innerHTML=`<svg style="width:calc(var(--u)*20);height:calc(var(--u)*20)" aria-hidden="true"><use href="#deer"/></svg><div class="n">Quiz champions</div><h1 class="slab">${esc((s.win||[]).join(' and '))}</h1>`;return}
- if(scr==='intro'){$('i-m').innerHTML=`<div class="n">Round ${esc(s.rn)} of ${esc(s.rt)}</div><h1 class="slab">${esc(s.title)}</h1><p>${esc(s.intro)}</p><div class="jk">${s.jk&&s.jk.length?'Joker played: '+esc(s.jk.join(', ')):''}</div>`;return}
+ $('wal').className='wal'+(scr==='title'?' t':scr==='intro'?' i':'');$('i-m').classList.toggle('mu',scr==='intro'&&!!s.mu);
+ if(s.mode==='win'){$('i-m').innerHTML=`<img class="champ" src="art/reindeer.jpg" alt=""><div class="n">Quiz champions</div><h1 class="slab" ${(s.win||[]).join(" and ").length>26?'style="font-size:calc(var(--u)*5.4)"':''}>${esc((s.win||[]).join(' and '))}</h1>`;return}
+ if(scr==='intro'){$('i-m').innerHTML=`${s.mu?juk('')+'<div>':''}<div class="n">Round ${esc(s.rn)} of ${esc(s.rt)}</div><h1 class="slab">${esc(s.title)}</h1><p>${esc(s.intro)}</p><div class="jk">${s.jk&&s.jk.length?'Joker played: '+esc(s.jk.join(', ')):''}</div>${s.mu?'</div>':''}`;return}
  if(scr==='score'){const t=s.tab;$('chk').innerHTML=`<h2 class="slab">Scores after round ${esc(s.rn)}</h2><table><tr><th></th>${t.n.map(n=>`<th>R${esc(n)}</th>`).join('')}<th>Total</th></tr>${t.rows.map(r=>`<tr><td>${esc(r.name)}</td>${r.c.map(c=>`<td class="${c.j?'j':''}">${c.v==null?'\u2013':esc(c.j?c.v*2:c.v)}${c.j?'*':''}</td>`).join('')}<td class="slab">${esc(r.s)}</td></tr>`).join('')}</table>${t.rows.some(r=>r.c.some(c=>c.j))?'<div style="text-align:center;font-size:calc(var(--u)*2);color:#f3cf6b">* Joker: double points</div>':''}`;return}
  if(scr!=='q')return;
  $('q-t').textContent=s.mode==='tie'?'Tie-breaker':s.title;const q=s.q;
@@ -418,7 +432,7 @@ function renderBoard(){
  if(s.k==='recap'){const pics=s.list.every(l=>l.pic);h=`<ol class="lst ${pics?'pics':''}">${s.list.map((l,i)=>`<li>${pics?'':`<b class="slab">${i+1}</b>`}${l.pic?picArt(l.pic):''}${pics?`<b class="slab" style="text-align:center">${i+1}</b>`:`<span>${esc(l.q)}</span>`}</li>`).join('')}</ol>`}
  else if(s.k==='marks')h=`<div class="mid" style="align-items:center;text-align:center"><div class="slab" style="font-size:calc(var(--u)*8);line-height:1.05">Add them up</div><div style="font-size:calc(var(--u)*3.4)">That round was out of ${esc(s.max)}. Shout your score to the quizmaster.</div></div>`;
  else if(q.pic)h=`<div class="pq"><div>${sign(q.pic)}</div><div><div class="mat slab">${q.i+1}</div><div class="qt sm">${esc(q.q)}</div>${big(q.a)}</div></div>`;
- else h=`<div class="qb ${q.tune&&q.a!=null?'tn':''}"><div class="mat slab">${s.mode==='tie'?'?':q.i+1}</div><div class="qt ${q.a!=null||q.q.length>95?'sm':''}">${esc(q.q)}${q.pts>1?`<br><small>${esc(q.pts)} points</small>`:''}</div>${q.tune?`<div class="pins">${'<i></i>'.repeat(26)}</div>`:''}${big(q.a)}</div>`;
+ else h=`<div class="qb ${q.tune?'mu':''}">${q.tune?juk(q.i+1):`<div class="mat slab">${s.mode==='tie'?'?':q.i+1}</div>`}<div class="qt ${q.a!=null||q.q.length>95?'sm':''}">${esc(q.q)}${q.pts>1?`<br><small>${esc(q.pts)} points</small>`:''}</div>${q.tune?`<div class="pins">${'<i></i>'.repeat(26)}</div>`:''}${big(q.a)}</div>`;
  $('q-m').innerHTML=h;
 }
 function startClk(s){stopClk();const e=$('clk');let n=s;const f=()=>e.textContent=n>99?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):n;f();e.classList.add('on');clkI=setInterval(()=>{n--;f();if(n<=0){S.bell();clearInterval(clkI);clkI=setTimeout(stopClk,3000)}},1000)}
