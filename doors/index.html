@@ -236,7 +236,7 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem('dd.'+k))}catch(e){r
 const COL=['#c9293d','#0f6b62','#2f5fa8','#b4531a','#7a3b69'];
 const PICS=['pudding','robin','cracker','globe','penguin','stocking','sprout','reindeer','candle','skate'];
 /* painted pictures in art/; any name not listed, or that fails to load, uses the drawn version */
-const PAINTED=['robin','pudding','cracker','globe','penguin','stocking','sprout','reindeer'];
+const PAINTED=['robin','pudding','cracker','globe','penguin','stocking','sprout','reindeer','candle','skate'];
 const drawn=window.ddDrawn=p=>`<svg aria-hidden="true"><use href="#p-${p}"/></svg>`;
 const picArt=p=>PAINTED.includes(p)?`<img src="art/${p}.jpg" alt="" data-p="${p}" onerror="this.outerHTML=ddDrawn(this.dataset.p)">`:drawn(p);
 let picsIn=null;const loadPics=()=>{if(!picsIn)picsIn=PAINTED.map(p=>{const i=new Image();i.src=`art/${p}.jpg`;return i})};

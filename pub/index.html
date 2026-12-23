@@ -90,6 +90,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pq{display:grid;grid-template-columns:calc(var(--u)*40) 1fr;gap:calc(var(--u)*5);align-items:center;position:absolute;left:calc(var(--u)*3);right:0;top:calc(var(--u)*6);bottom:0}
 .pq .sgn{margin:calc(var(--u)*3) 0 0;padding:0;overflow:visible;border-width:calc(var(--u)*1.2);border-radius:calc(var(--u)*2);width:calc(var(--u)*38);height:calc(var(--u)*38);transform-origin:50% calc(var(--u)*-6)}
 .sgn .in-s{overflow:hidden;border-radius:calc(var(--u)*.9);height:100%}.pq .sgn svg{width:100%;height:100%}
+.in-s img,.lst img{display:block;object-fit:cover}.in-s img{width:100%;height:100%}.lst img{width:calc(var(--u)*17);height:calc(var(--u)*17);border-radius:calc(var(--u)*.6);flex:none}.lst:not(.pics) img{width:calc(var(--u)*5);height:calc(var(--u)*5)}
 .pq>div:last-child{display:grid;gap:calc(var(--u)*2)}.pq .mat{width:calc(var(--u)*12);height:calc(var(--u)*12);font-size:calc(var(--u)*6)}.pq .aw{grid-column:auto;font-size:calc(var(--u)*4.4)}
 .pins{grid-column:2;display:flex;align-items:center;gap:calc(var(--u)*.5);height:calc(var(--u)*7);background:#5b371d;border-radius:calc(var(--u)*1.2);padding:0 calc(var(--u)*2);border:calc(var(--u)*.5) solid var(--brass)}
 .pins i{flex:1;height:calc(var(--u)*2.6);border-radius:9em;background:#8c5a33}.pins i.on{background:#ffe08a;height:calc(var(--u)*4.4)}
@@ -397,7 +398,11 @@ function onState(m){
 }
 function unpin(){pin.forEach(clearTimeout);pin=[];document.querySelectorAll('.pins i').forEach(e=>e.classList.remove('on'))}
 function runPins(u,lead=.25){const d=document.querySelectorAll('.pins i');if(!d.length)return;const dark=u.v[0].filter(x=>x.k==='mute').map(x=>x.t);for(let i=0;i<d.length;i++){const t=i/d.length*u.len;if(dark.length&&t>=dark[0]-.05)continue;if(u.dark&&t>=u.dark[0]&&t<u.dark[1])continue;pin.push(setTimeout(()=>{d[i].classList.add('on')},(t+lead)*1000))}pin.push(setTimeout(unpin,(u.len+1.2)*1000))}
-const sign=p=>`<div class="sgn"><div class="in-s"><svg aria-hidden="true"><use href="#s-${PIC.includes(p)?p:'ships'}"/></svg></div></div>`;
+/* painted signs in art/; the drawn version steps in if one fails to load */
+const drawn=window.rrDrawn=p=>`<svg aria-hidden="true"><use href="#s-${p}"/></svg>`;
+const picArt=p=>{p=PIC.includes(p)?p:'ships';return `<img src="art/${p}.jpg" alt="" data-p="${p}" onerror="this.outerHTML=rrDrawn(this.dataset.p)">`};
+let picsIn=null;const loadPics=()=>{if(!picsIn)picsIn=PIC.map(p=>{const i=new Image();i.src=`art/${p}.jpg`;return i})};
+const sign=p=>`<div class="sgn"><div class="in-s">${picArt(p)}</div></div>`;
 function renderBoard(){
  const s=bs;if(!s)return;
  const scr=s.mode==='round'?(s.k==='intro'?'intro':s.k==='score'?'score':'q'):s.mode==='tie'&&s.q?'q':s.mode==='win'?'intro':'title';
@@ -410,7 +415,7 @@ function renderBoard(){
  $('q-n').textContent=s.mode==='tie'?'Nearest number wins':s.k==='q'?`Question ${q.i+1} of ${s.n}`:s.k==='a'?`Answer ${q.i+1} of ${s.n}`:s.k==='recap'?'Last chance to change your mind':'';
  const big=x=>x!=null?`<div class="aw slab ${String(x).length>34?'lng':''}">${esc(x)}${q.x?`<span>${esc(q.x)}</span>`:''}</div>`:'';
  let h;
- if(s.k==='recap'){const pics=s.list.every(l=>l.pic);h=`<ol class="lst ${pics?'pics':''}">${s.list.map((l,i)=>`<li>${pics?'':`<b class="slab">${i+1}</b>`}${l.pic?`<svg aria-hidden="true"><use href="#s-${PIC.includes(l.pic)?l.pic:'ships'}"/></svg>`:''}${pics?`<b class="slab" style="text-align:center">${i+1}</b>`:`<span>${esc(l.q)}</span>`}</li>`).join('')}</ol>`}
+ if(s.k==='recap'){const pics=s.list.every(l=>l.pic);h=`<ol class="lst ${pics?'pics':''}">${s.list.map((l,i)=>`<li>${pics?'':`<b class="slab">${i+1}</b>`}${l.pic?picArt(l.pic):''}${pics?`<b class="slab" style="text-align:center">${i+1}</b>`:`<span>${esc(l.q)}</span>`}</li>`).join('')}</ol>`}
  else if(s.k==='marks')h=`<div class="mid" style="align-items:center;text-align:center"><div class="slab" style="font-size:calc(var(--u)*8);line-height:1.05">Add them up</div><div style="font-size:calc(var(--u)*3.4)">That round was out of ${esc(s.max)}. Shout your score to the quizmaster.</div></div>`;
  else if(q.pic)h=`<div class="pq"><div>${sign(q.pic)}</div><div><div class="mat slab">${q.i+1}</div><div class="qt sm">${esc(q.q)}</div>${big(q.a)}</div></div>`;
  else h=`<div class="qb ${q.tune&&q.a!=null?'tn':''}"><div class="mat slab">${s.mode==='tie'?'?':q.i+1}</div><div class="qt ${q.a!=null||q.q.length>95?'sm':''}">${esc(q.q)}${q.pts>1?`<br><small>${esc(q.pts)} points</small>`:''}</div>${q.tune?`<div class="pins">${'<i></i>'.repeat(26)}</div>`:''}${big(q.a)}</div>`;
@@ -545,7 +550,7 @@ function route(){
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
  if(view==='host'){startHost();renderHost();send();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
  if(view==='edit')renderEdit();
- if(view==='board'){startTV();setConn();renderBoard();if(!$('go').classList.contains('off'))$('go-b').focus()}
+ if(view==='board'){loadPics();startTV();setConn();renderBoard();if(!$('go').classList.contains('off'))$('go-b').focus()}
 }
 addEventListener('hashchange',route);
 async function initClaude(){
