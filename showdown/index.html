@@ -237,22 +237,22 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 const A=s=>s.split('|').map(x=>{const m=x.match(/^(.*?)\s+(\d+)$/);return {t:m[1],p:+m[2]}});
 
 const DEFAULT={rounds:[
- {q:'Name something you hang on a Christmas tree',mult:1,a:A('Baubles 38|Tinsel 22|Lights 17|Chocolate decorations 9|Star or angel 7|Candy canes 4')},
- {q:'Name something people leave out for Father Christmas',mult:1,a:A('Mince pie 41|Sherry 21|Carrot for the reindeer 16|Glass of milk 10|Biscuits 6|Whisky or beer 4')},
- {q:'Name a Christmas film',mult:1,a:A('Home Alone 29|Elf 21|Love Actually 16|The Snowman 10|The Muppet Christmas Carol 9|It\'s a Wonderful Life 7|Die Hard 5')},
- {q:'Name something you find in a Christmas cracker',mult:1,a:A('Paper hat 44|Joke 27|Small toy 15|The snap 8|Fortune-telling fish 3')},
- {q:'Name a vegetable on a Christmas dinner plate',mult:1,a:A('Sprouts 45|Carrots 19|Roast potatoes 15|Parsnips 11|Peas 4|Red cabbage 3')},
- {q:'Name one of Father Christmas\'s reindeer',mult:1,a:A('Rudolph 52|Dasher 14|Blitzen 10|Comet 8|Prancer 6|Dancer 4|Vixen 3')},
- {q:'Name something that goes wrong on Christmas Day',mult:1,a:A('Burnt dinner 31|Family argument 24|No batteries 14|Tree lights stop working 11|Someone falls asleep 8|Broken present 5')},
- {q:'Name something people do on Boxing Day',mult:1,a:A('Eat leftovers 33|Go to the sales 25|Go for a walk 16|Watch football 12|Sleep 7|Visit family 5')},
- {q:'Name something people buy at the last minute before Christmas',mult:2,a:A('Wrapping paper 28|Batteries 22|Sellotape 15|A forgotten present 13|Cards 9|Bread or milk 7')},
- {q:'Name something a snowman has',mult:3,a:A('Carrot nose 40|Scarf 22|Hat 15|Coal eyes 12|Buttons 6|Broomstick 3')}
+ {q:'Name something people pretend to like on Christmas Day',mult:1,a:A('A bad present 38|Sprouts 22|Christmas pudding 13|The in-laws 11|Party games 9|Their new jumper 5')},
+ {q:'Name the worst thing to hear while you\u2019re cooking Christmas dinner',mult:1,a:A('The smoke alarm 31|\u201cWhen\u2019s it ready?\u201d 26|\u201cI\u2019m vegan now\u201d 16|\u201cCan I help?\u201d 11|The doorbell 8|\u201cIs it meant to be pink?\u201d 6')},
+ {q:'Name an excuse for leaving the room on Christmas Day',mult:1,a:A('The washing up 29|The toilet 24|Checking the oven 17|Putting the bins out 12|Taking a phone call 9|Walking the dog 6')},
+ {q:'Name something you\u2019d find down the back of the sofa on Boxing Day',mult:1,a:A('Chocolate wrappers 34|Money 21|The TV remote 17|Nuts 10|Bits of a new toy 9|A cracker joke 5|Grandad 2')},
+ {q:'Name something people hide from the family at Christmas',mult:1,a:A('Presents 40|The good chocolates 25|How much it all cost 13|Alcohol 11|Their phone 6|Their true feelings 4')},
+ {q:'Name something Father Christmas moans about',mult:1,a:A('Chimneys 28|The cold 22|Working nights 17|Too many mince pies 14|Greedy children 10|His back 7')},
+ {q:'Name a present that would start an argument',mult:1,a:A('A vacuum cleaner 30|A gym membership 24|An iron 15|Wrinkle cream 13|Nothing at all 10|Socks 6')},
+ {q:'Name something people do in the last five minutes before guests arrive',mult:2,a:A('Hide the mess 36|Get dressed 20|Check the food 14|Have a drink 13|Argue 9|Light a candle 5')},
+ {q:'Name something you hear every single Christmas',mult:2,a:A('\u201cI\u2019m stuffed\u201d 33|\u201cYou shouldn\u2019t have\u201d 19|\u201cCup of tea, anyone?\u201d 16|\u201cKeep the receipt\u201d 12|\u201cIs it snowing?\u201d 9|\u201cIt\u2019s gone so quickly\u201d 7')},
+ {q:'Name a Christmas job that nobody wants',mult:3,a:A('Washing up 38|Peeling the potatoes 19|Taking the tree down 15|Building the toys 11|Taking the bins out 8|Being the driver 6')}
 ],fast:[
- {q:'Name something you pour on Christmas pudding',mult:1,a:A('Custard 45|Brandy butter 20|Cream 18|Brandy 10|Ice cream 5')},
- {q:'Name a board game people play at Christmas',mult:1,a:A('Monopoly 40|Trivial Pursuit 20|Scrabble 14|Cluedo 10|Articulate 6|Pictionary 5')},
- {q:'Name something you put on top of a Christmas tree',mult:1,a:A('Star 48|Angel 35|Fairy 10|Bow 3')},
- {q:'Name a tin of chocolates people buy at Christmas',mult:1,a:A('Quality Street 42|Celebrations 26|Roses 18|Heroes 10')},
- {q:'Name a Christmas song',mult:1,a:A('Last Christmas 30|All I Want for Christmas Is You 24|Fairytale of New York 18|Jingle Bells 11|Merry Xmas Everybody 8|White Christmas 5')}
+ {q:'What time do you wake up on Christmas Day?',mult:1,a:A('7 o\u2019clock 32|6 o\u2019clock 27|8 o\u2019clock 20|5 o\u2019clock 11|9 o\u2019clock 7')},
+ {q:'How many sprouts is the right number?',mult:1,a:A('None 34|Three 21|Five 16|Two 12|Ten 8|One 6')},
+ {q:'Who falls asleep first on Christmas afternoon?',mult:1,a:A('Grandad 38|Dad 30|Nan 12|Uncle 9|The dog 7')},
+ {q:'Name a smell that means Christmas',mult:1,a:A('Turkey 29|The tree 26|Cinnamon 18|Mulled wine 14|Oranges 8')},
+ {q:'Name something you run out of over Christmas',mult:1,a:A('Milk 28|Batteries 21|Money 17|Patience 13|Sellotape 10|Loo roll 8')}
 ]};
 
 function norm(d){
@@ -261,14 +261,17 @@ function norm(d){
  return {rounds:d.rounds.map(fix),fast:(Array.isArray(d.fast)?d.fast:[]).slice(0,6).map(fix)};
 }
 function clean(d){const c=norm(d)||clone(DEFAULT);const f=r=>({...r,a:r.a.filter(x=>x.t.trim())});c.rounds=c.rounds.map(f).filter(r=>r.q.trim()||r.a.length);c.fast=c.fast.map(f).filter(r=>r.q.trim()||r.a.length);return c}
-let quiz=norm(LS.get('ff.quiz'))||clone(DEFAULT);
+/* a saved copy of the first built-in questions, never edited, gives way to the current ones */
+const fresh=d=>{if(!d)return d;const s=d.rounds.concat(d.fast).map(r=>r.q+'|'+r.a.map(x=>x.t+' '+x.p).join('|')).join('\n');let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h===449164997?null:d};
+let quiz=fresh(norm(LS.get('ff.quiz')))||clone(DEFAULT);
 
 /* ---------- game state (owned by the host phone) ---------- */
-const freshFast=()=>({p:0,rows:Array.from({length:6},()=>[null,null]),hideP1:false,target:200});
+const freshFast=()=>({p:0,rows:Array.from({length:6},()=>[null,null]),hideP1:false,target:150});
 const ST0={mode:'title',title:'Christmas Eve Family Showdown',teams:[{name:'Family A',score:0},{name:'Family B',score:0}],ri:0,rid:1,rev:[],cnt:[],showQ:true,strikes:0,bank:0,awarded:false,last:null,fast:freshFast(),fx:null,timer:null,win:0};
 let st=Object.assign(clone(ST0),LS.get('ff.state')||{});
 if(!Array.isArray(st.teams)||st.teams.length<2)st.teams=clone(ST0.teams);
 if(!st.fast||!Array.isArray(st.fast.rows)||st.fast.rows.length<6)st.fast=freshFast();
+if(!LS.get('ff.t150')){if(st.fast.target===200)st.fast.target=150;LS.set('ff.t150',1)}
 if(!Array.isArray(st.rev))st.rev=[];if(!Array.isArray(st.cnt))st.cnt=[];
 const FASTN=()=>Math.min(quiz.fast.length,6);
 const fastTotal=()=>{let s=0;st.fast.rows.forEach(pr=>pr.forEach(c=>{if(c&&c.st>=2)s+=c.p}));return s};
@@ -498,7 +501,7 @@ $('v-host').addEventListener('input',e=>{
 });
 
 /* ---------- question editor ---------- */
-let draft=norm(LS.get('ff.draft')),dirty=!!draft;if(!draft)draft=clone(quiz);
+let draft=fresh(norm(LS.get('ff.draft'))),dirty=!!draft;if(!draft)draft=clone(quiz);
 const tot=r=>r.a.reduce((s,x)=>s+(+x.p||0),0);
 function estat(t){$('e-stat').textContent=t}
 function savebar(){const b=$('e-save');b.disabled=!dirty;b.textContent=dirty?'Save changes':'Saved'}
