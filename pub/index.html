@@ -251,7 +251,9 @@ function parse(r){
 const norm=d=>d&&Array.isArray(d.rounds)&&d.rounds.length?{rounds:d.rounds.map(r=>({title:String(r?.title??''),intro:String(r?.intro??''),text:String(r?.text??'')})),tie:String(d.tie??'')}:null;
 /* a saved or published quiz that still has the carol round, or an earlier jukebox round, gets the current jukebox round in its place */
 const oldJuke=/\{clip (slow|drums|blender|inside|frozen|pileup|blink1|skipping-ok)\b/;
-const swap=d=>{if(d)d.rounds=d.rounds.map(x=>x.text===RR_CAROLS.text||oldJuke.test(x.text)?clone(RR_DEFAULT.rounds.find(y=>y.text.includes('{clip '))):x);return d};
+/* rounds that were never edited, from before the quiz went all-Christmas: a hash of the old questions -> the round that takes their place */
+const oldRound={3099580814:0,1639092737:1,2164183047:4,2594638742:5,3149849742:6},oldTie=[3055281090],hash=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))>>>0;return h};
+const swap=d=>{if(d){d.rounds=d.rounds.map(x=>{const h=hash(x.text);return h in oldRound?clone(RR_DEFAULT.rounds[oldRound[h]]):x.text===RR_CAROLS.text||oldJuke.test(x.text)?clone(RR_DEFAULT.rounds.find(y=>y.text.includes('{clip '))):x});if(oldTie.includes(hash(d.tie)))d.tie=RR_DEFAULT.tie}return d};
 let quiz=swap(norm(LS.get('quiz')))||clone(RR_DEFAULT);
 const outOf=i=>parse(quiz.rounds[i]).reduce((s,q)=>s+q.pts,0);
 
