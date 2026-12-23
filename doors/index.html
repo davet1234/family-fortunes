@@ -255,6 +255,9 @@ const word=r=>parse(r).map(p=>p[1][0].toUpperCase()).join('');
 const bare=s=>s.replace(/\s*\([^)]*\)\s*$/,''),det=s=>(s.match(/\(([^)]*)\)\s*$/)||[])[1]||'';
 function seed(str){let h=7;for(const c of str)h=(h*31+c.codePointAt(0))>>>0;return()=>(h=(h*1664525+1013904223)>>>0)/4294967296}
 function mix(n,str){const a=[...Array(n).keys()],r=seed(str);for(let k=0;k<9;k++){for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.some((x,i)=>x!==i))break}return a}
+/* the order snowballs melt in: mixed up, but the middle of the picture tends to clear before the edges */
+function snowOrder(name){const r=seed(name+'snow');for(let i=0;i<9;i++)r();const k=[...Array(49).keys()].map(c=>{const x=c%7,y=Math.floor(c/7);return {c,v:r()+(x>0&&x<6&&y>0&&y<6?0:.42)}});return k.sort((a,b)=>a.v-b.v).map(q=>q.c)}
+const MELT=[7,10,14,19,26,38];
 let quiz=norm(LS.get('quiz'))||clone(DD_DEFAULT);
 
 /* ---------- game state, kept on the host's phone ---------- */
@@ -395,9 +398,9 @@ function renderQ(r,q){
  const e=$('q-m');let h='';
  if(r.type==='snow'){
   const key=r.d+'/'+q.i;
-  if(picKey!==key||!e.querySelector('.pic')){picKey=key;const pic=PICS.includes(q.pic)?q.pic:'robin',o=mix(49,q.pic+'flakes');
+  if(picKey!==key||!e.querySelector('.pic')){picKey=key;const pic=PICS.includes(q.pic)?q.pic:'robin',o=snowOrder(pic);
    e.innerHTML=`<div class="sw"><div class="pic"><svg aria-hidden="true"><use href="#p-${pic}"/></svg>${o.map((c,i)=>`<i data-r="${i}" style="left:${(c%7)*14-4}%;top:${Math.floor(c/7)*14-4}%"></i>`).join('')}</div><div class="val lil" id="sv"></div></div>`}
-  const gone=q.s?49:[0,9,18,27,35,42][Math.min(5,q.step)];
+  const gone=q.s?49:MELT[Math.max(0,Math.min(5,q.step|0))];
   e.querySelectorAll('.pic i').forEach(b=>b.classList.toggle('off',+b.dataset.r<gone));
   $('sv').innerHTML=q.a!=null?`<span style="display:block;font-size:.38em;line-height:1.1">${esc(q.a)}</span>`:`${esc(q.p)}<small>${q.p===1?'point':'points'}</small>`;return}
  picKey='';
@@ -445,7 +448,7 @@ function hRound(){
  if(st.mode!=='q'||!q){const back=st.log.some(x=>x.d===st.door);return `<div class="box"><h2>Door ${st.door+1}: ${esc(r.title)}</h2><p>${esc(t.rule)}</p><p class="note">${esc(t.val)}. ${l.length} question${l.length===1?'':'s'}.</p>${l.length?`<button class="b go2 w" data-a="first">${back?'Back to the questions':'First question'}</button>`:'<p class="warn">There are no questions behind this door that can be read. Check it in Rounds.</p>'}<div class="r"><button class="b pl" data-a="shut">Back to the doors</button></div></div>
  <div class="box"><h2>Play a gold star</h2><p class="note">Each team has one for the whole game. It doubles their points behind this door. Play it before the first question.</p><div class="tc">${st.teams.map((x,i)=>`<button class="${x.star===st.door?'on':''}" data-a="star" data-v="${i}" ${back||(x.star!=null&&x.star!==st.door)?'disabled style="opacity:.45"':''}>${N(i)}<br><span class="note">${x.star===st.door?'Doubling':x.star!=null?'Used':'Has a star'}</span></button>`).join('')}</div></div>`}
  let a='',x='',ask='';
- if(r.type==='snow'){ask='What\u2019s in the picture?';a=q[1];x=`<div class="r"><button class="b go2" data-a="melt" ${st.shown||st.step>=5?'disabled':''}>${st.run?'Stop the snow':st.step?'Carry on melting':'Start melting'}</button><button class="b pl" data-a="step" ${st.shown||st.step>=5?'disabled':''}>Melt a bit more</button></div>`}
+ if(r.type==='snow'){ask='What\u2019s in the picture?';a=q[1];x=`<div class="r"><button class="b go2" data-a="melt" ${st.shown||st.step>=5?'disabled':''}>${st.run?'Stop the snow':st.step?'Carry on melting':'Start melting'}</button><button class="b pl" data-a="step" ${st.shown||st.step>=5?'disabled':''}>Melt a bit more</button></div><p class="note" style="margin:8px 0 0">Worth ${val()} now. Once it\u2019s melting, it drops a point every 6 seconds.</p>`}
  else if(r.type==='stuck'||r.type==='rhyme'){ask=q[0]+' / '+q[1];a=q[2]}
  else if(r.type==='near'){ask=q[0];a=q[1]+(q[2]?'. '+q[2]:'');x=`<h2 style="margin-top:14px">Their guesses</h2>${st.teams.map((_,i)=>`<div class="gs"><label for="g${i}" style="margin:0">${N(i)}</label><input id="g${i}" data-g="${i}" inputmode="decimal" autocomplete="off" value="${esc(st.guess[i]??'')}" ${st.shown?'disabled':''}></div>`).join('')}`}
  else if(r.type==='tinsel'){ask=q[0];a=(/^t/i.test(q[1])?'True':'Tinsel (false)')+(q[2]?'. '+q[2]:'')}
@@ -477,7 +480,7 @@ function act(a,d){
  case 'show':stopMelt();st.shown=!st.shown;st.timer=null;if(R().type==='near'){if(st.shown){if(!st.log.some(x=>x.d===st.door&&x.q===st.qi))closest().forEach(t=>toggle(t,st.qi,2))}else st.log=st.log.filter(x=>!(x.d===st.door&&x.q===st.qi))}return commit(st.shown?'show':null);
  case 'pt':{const p=val();stopMelt();const on=toggle(v,st.qi,p);if(on&&!st.shown&&!['tinsel','order','near'].includes(R().type))st.shown=true;return commit(on?'point':null)}
  case 'wd':{const on=toggle(v,'w',3);return commit(on?'star':null)}
- case 'melt':if(st.run){stopMelt();return commit()}st.run=true;st.step++;melt=setInterval(()=>{if(st.step>=5||st.shown){stopMelt();commit();return}st.step++;if(st.step>=5)stopMelt();commit('snow')},4500);return commit('snow');
+ case 'melt':if(st.run){stopMelt();return commit()}st.run=true;melt=setInterval(()=>{if(st.step>=5||st.shown){stopMelt();commit();return}st.step++;if(st.step>=5)stopMelt();commit('snow')},6000);return commit('next');
  case 'step':st.step++;return commit(R().type==='snow'?'snow':'clue');
  case 'tm':st.timer=v?{id:uid(),s:v}:null;return commit();
  case 'scr':st.mode=d.v;if(d.v==='doors')st.door=null;return commit(d.v==='win'?'win':'next');
