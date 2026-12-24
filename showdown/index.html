@@ -308,8 +308,8 @@ function pub(){
  const r=quiz.rounds[st.ri];
  const o={v:1,mode:st.mode,title:st.title,teams:st.teams,fx:st.fx,timer:st.timer,win:st.win};
  if(r)o.round={rid:st.rid,num:st.ri+1,q:st.showQ?r.q:'',mult:r.mult,bank:st.bank,strikes:st.strikes,slots:r.a.map((x,i)=>st.rev[i]?{t:x.t,p:x.p}:null)};
- const gf=r&&gift();if(gf&&st.rev[gf.i])o.round.gift={i:gf.i};
  else if(o.mode==='round')o.mode='title';
+ const gf=r&&gift();if(gf&&st.rev[gf.i])o.round.gift={i:gf.i};
  o.fast={hideP1:st.fast.hideP1,target:st.fast.target,total:fastTotal(),rows:st.fast.rows.slice(0,FASTN()).map(pr=>pr.map(c=>c?{t:c.st>=1?c.t:null,p:c.st>=2?c.p:null}:null))};
  return o;
 }
