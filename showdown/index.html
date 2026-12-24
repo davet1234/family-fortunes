@@ -279,14 +279,13 @@ const fresh=d=>{if(!d)return d;const s=d.rounds.concat(d.fast).map(r=>r.q+'|'+r.
 let quiz=fresh(norm(LS.get('ff.quiz')))||clone(DEFAULT);
 
 /* ---------- prize answers: a few prizes hide behind random answers, never the top one ---------- */
-const PRIZES=['No washing-up tonight','First pick of the chocolates','You\u2019re in charge of the TV remote','The last roast potato','Somebody else makes your next drink','The comfiest seat all evening','Open one present early','You choose the next game','The other family make you a cuppa'];
-const pz=Object.assign({on:true,n:4,list:PRIZES},LS.get('ff.prizes')||{});
+const pz=Object.assign({on:true,n:4},LS.get('ff.prizes')||{});
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function deal(all){ // all: a new game. Otherwise only rounds not yet started
  const from=all?0:st.ri+(st.mode==='round'&&st.rev.some(Boolean)?1:0);
- const old=all?[]:(st.gifts||[]).filter(g=>{const i=quiz.rounds.findIndex(r=>r.q===g.q);return i>=0&&i<from}),L=mix(pz.list.map(x=>x.trim()).filter(x=>x&&!old.some(g=>g.t===x)));
- const rs=mix(quiz.rounds.filter((r,i)=>i>=from&&r.a.length>1)).slice(0,Math.max(0,Math.min(pz.n-old.length,L.length)));
- st.gifts=old.concat(rs.map((r,k)=>({q:r.q,a:r.a[1+Math.floor(Math.random()*(r.a.length-1))].t,t:L[k],won:false})));
+ const old=all?[]:(st.gifts||[]).filter(g=>{const i=quiz.rounds.findIndex(r=>r.q===g.q);return i>=0&&i<from});
+ const rs=mix(quiz.rounds.filter((r,i)=>i>=from&&r.a.length>1)).slice(0,Math.max(0,pz.n-old.length));
+ st.gifts=old.concat(rs.map(r=>({q:r.q,a:r.a[1+Math.floor(Math.random()*(r.a.length-1))].t,won:false})));
 }
 /* the questions changed: hide the prizes again if any were behind an answer that has gone */
 function regift(){if((st.gifts||[]).some(g=>!g.won&&!quiz.rounds.some(r=>r.q===g.q&&r.a.some(x=>x.t===g.a)))){deal(false);LS.set('ff.state',st)}}
@@ -309,7 +308,7 @@ function pub(){
  const r=quiz.rounds[st.ri];
  const o={v:1,mode:st.mode,title:st.title,teams:st.teams,fx:st.fx,timer:st.timer,win:st.win};
  if(r)o.round={rid:st.rid,num:st.ri+1,q:st.showQ?r.q:'',mult:r.mult,bank:st.bank,strikes:st.strikes,slots:r.a.map((x,i)=>st.rev[i]?{t:x.t,p:x.p}:null)};
- const gf=r&&gift();if(gf&&st.rev[gf.i])o.round.gift={i:gf.i,t:gf.g.t};
+ const gf=r&&gift();if(gf&&st.rev[gf.i])o.round.gift={i:gf.i};
  else if(o.mode==='round')o.mode='title';
  o.fast={hideP1:st.fast.hideP1,target:st.fast.target,total:fastTotal(),rows:st.fast.rows.slice(0,FASTN()).map(pr=>pr.map(c=>c?{t:c.st>=1?c.t:null,p:c.st>=2?c.p:null}:null))};
  return o;
@@ -359,15 +358,15 @@ function onState(m){
   if(s.mode==='round'&&s.round&&s.round.rid!==lastRid)roundCard(s.round);
   lastRid=s.round?.rid;
   if(s.mode==='fast'&&bs?.mode!=='fast'){clearTimeout(playFx.s);card('Big Money',s.fast?.target?'Target '+s.fast.target:'','podium')}
-  if(s.fx&&s.fx.id!==lastFx){lastFx=s.fx.id;playFx(s.fx,s.round?.gift?.t)}
+  if(s.fx&&s.fx.id!==lastFx){lastFx=s.fx.id;playFx(s.fx)}
   if(s.timer&&s.timer.id!==lastTimer){lastTimer=s.timer.id;startTimer(+s.timer.secs||15)}
   if(!s.timer&&lastTimer){lastTimer=null;stopTimer()}
  }
  bs=s;renderBoard();
 }
-function playFx(f,gt){
+function playFx(f){
  const t=f.type;
- if((t==='prize'||t==='missed')){S.ding();clearTimeout(playFx.s);if(gt)playFx.s=setTimeout(()=>{S[t]();card(t==='prize'?'Prize answer!':'You missed\u2026',gt,t==='prize'?'cheer':'sorry',t==='prize'?6500:4200)},t==='prize'?1100:1700)}else if(t==='x'){S.buzz();showX(f.n||1)}else if(t==='steal'){S.buzz();showX(3);clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S.sting();card('Steal!','One guess for the bank','point')},1700)}else if(t==='theme')S.themeOn(f.n===1);else if(t==='themestop')S.themeOff();else if(S[t]&&['ding','buzz','blip','dup','award','win','title','sting'].includes(t))S[t]();
+ if((t==='prize'||t==='missed')){S.ding();clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S[t]();card(t==='prize'?'Prize!':'Unlucky!',t==='prize'?'That\u2019s a prize-winning answer':'Nobody found the prize-winning answer',t==='prize'?'cheer':'sorry',t==='prize'?6500:4200)},t==='prize'?1100:1700)}else if(t==='x'){S.buzz();showX(f.n||1)}else if(t==='steal'){S.buzz();showX(3);clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S.sting();card('Steal!','One guess for the bank','point')},1700)}else if(t==='theme')S.themeOn(f.n===1);else if(t==='themestop')S.themeOff();else if(S[t]&&['ding','buzz','blip','dup','award','win','title','sting'].includes(t))S[t]();
 }
 const WORDS=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 function roundCard(r){
@@ -462,7 +461,7 @@ function hGame(){
  ${live?`<div class="row"><button class="btn ghost" data-act="showq">${st.showQ?'Hide question on TV':'Show question on TV'}</button><button class="btn ghost" data-act="rshow" data-confirm="1">Restart round</button></div>`:`<button class="btn gold wide" data-act="rshow">Show this round on TV</button>`}
  </div>
  <div class="card"><div class="bank"><span>Bank</span><b>${st.bank}</b>${st.awarded?`<em>given to ${T(st.last?.t??0)}</em>`:''}</div>
- ${(g=>g?`<p class="cur">\u{1F381} ${g.g.won?`Prize won: <b>${esc(g.g.t)}</b>`:st.rev[g.i]?`Nobody found the prize: ${esc(g.g.t)}`:'There\u2019s a prize hidden in this round. Which answer? Even you don\u2019t know.'}</p>`:'')(gift())}
+ ${(g=>g?`<p class="cur">\u{1F381} ${g.g.won?'<b>Prize won! Hand it over.</b>':st.rev[g.i]?'Nobody found the prize answer.':'There\u2019s a prize answer in this round. Even you don\u2019t know which one.'}</p>`:'')(gift())}
  ${r.a.map((x,i)=>`<button class="ans ${st.rev[i]?'rev':''}" data-act="rev" data-i="${i}"><b>${i+1}</b><span class="t">${esc(x.t)}</span><span class="p">${x.p}</span></button>`).join('')}
  <button class="btn ghost wide" data-act="revall">Reveal the rest (no points)</button></div>
  <div class="card"><h3>Wrong answers</h3><div class="row"><button class="btn red" data-act="x1">Single X</button><button class="btn red" data-act="strike">Strike ${st.strikes}/3</button><button class="btn ghost" data-act="unstrike" ${st.strikes?'':'disabled'}>Undo strike</button></div></div>
@@ -490,13 +489,11 @@ function hBig(){
  <div class="row"><button class="btn gold" data-act="fwin">Play winning fanfare</button><button class="btn ghost" data-act="breset" data-confirm="1">Clear Big Money</button></div></div>
  ${screens()}`;
 }
-let pzNote='';
 function hTeams(){return linkCard(1)+`<div class="card"><label for="h-title">Game title on the TV</label><input id="h-title" data-in="title" value="${esc(st.title)}"></div>
  ${[0,1].map(t=>`<div class="card"><label for="h-n${t}">Family ${t+1} name</label><input id="h-n${t}" data-in="name" data-t="${t}" value="${T(t)}">
  <div class="scrow"><button class="btn sq" data-act="sc" data-t="${t}" data-v="-10">−10</button><button class="btn sq" data-act="sc" data-t="${t}" data-v="-1">−1</button><b>${st.teams[t].score}</b><button class="btn sq" data-act="sc" data-t="${t}" data-v="1">+1</button><button class="btn sq" data-act="sc" data-t="${t}" data-v="10">+10</button></div></div>`).join('')}
- <div class="card"><h3>Prize answers</h3><p class="cur">${pz.on?'Some prizes are hidden behind random answers. Reveal one and the TV goes wild.':'Prize answers are off.'}</p>
- ${pz.on?`<div class="scrow"><button class="btn sq" data-act="pzn" data-v="-1" aria-label="Fewer prizes">\u2212</button><b>${pz.n}</b><button class="btn sq" data-act="pzn" data-v="1" aria-label="More prizes">+</button></div><p class="cur">prizes hidden per game</p>
- <label for="h-pz">Prizes, one per line</label><textarea id="h-pz" data-in="prizes" rows="9">${esc(pz.list.join('\n'))}</textarea><p class="cur">${pzNote||'Changed the list? Hide them again so the new ones are used.'}</p><button class="btn gold wide" data-act="pzdeal">Hide them again</button>`:''}
+ <div class="card"><h3>Prize answers</h3><p class="cur">${pz.on?'Random answers win a prize. Find one and the TV goes wild, then you hand over the goodies.':'Prize answers are off.'}</p>
+ ${pz.on?`<div class="scrow"><button class="btn sq" data-act="pzn" data-v="-1" aria-label="Fewer prizes">\u2212</button><b>${pz.n}</b><button class="btn sq" data-act="pzn" data-v="1" aria-label="More prizes">+</button></div><p class="cur">prize answers per game</p>`:''}
  <button class="btn ghost wide" data-act="pzon">${pz.on?'Turn prize answers off':'Turn prize answers on'}</button></div>
  <div class="card"><button class="btn ghost wide" data-act="reset" data-confirm="1">New game (scores back to 0)</button></div>
  <div class="card help"><h3>Setting up the TV</h3><ol><li>On the Fire Stick, open Silk and go to this site, then choose TV board.</li><li>Press OK on the remote to start the sound and full screen. The TV shows a 4-letter code.</li><li>On your phone, open the host controller and enter that code. The pill at the top should say TV linked.</li><li>If the TV ever stops updating, reload the board and press OK again. It keeps the same code, and the scores are kept on your phone.</li></ol></div>`}
@@ -538,15 +535,13 @@ function act(a,d){
  case 'breset':st.fast=Object.assign(freshFast(),{target:f.target});st.timer=null;return commit();
  case 'pzon':pz.on=!pz.on;LS.set('ff.prizes',pz);return commit();
  case 'pzn':pz.n=Math.max(1,Math.min(10,pz.n+(+d.v)));LS.set('ff.prizes',pz);deal(false);return commit();
- case 'pzdeal':deal(false);pzNote='Hidden in '+st.gifts.filter(g=>!g.won).length+' rounds. No peeking!';return commit();
  case 'sc':st.teams[+d.t].score+=(+d.v);return commit();
  case 'reset':st.teams.forEach(t=>t.score=0);st.ri=0;deal(true);newRound();st.mode='title';st.timer=null;st.fast=Object.assign(freshFast(),{target:f.target});return commit('title');
  }
 }
 $('v-host').addEventListener('input',e=>{
  const el=e.target,k=el.dataset.in;
- if(k==='prizes'){pz.list=el.value.split('\n');LS.set('ff.prizes',pz);return}
- if(k==='title')st.title=el.value;else if(k==='name')st.teams[+el.dataset.t].name=el.value;else if(el.id==='b-tgt')st.fast.target=Math.max(0,parseInt(el.value)||0);else return;
+  if(k==='title')st.title=el.value;else if(k==='name')st.teams[+el.dataset.t].name=el.value;else if(el.id==='b-tgt')st.fast.target=Math.max(0,parseInt(el.value)||0);else return;
  LS.set('ff.state',st);send();
 });
 
