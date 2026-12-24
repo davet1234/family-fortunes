@@ -81,6 +81,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .grid.one{width:62%;margin:0 auto}
 .slot{perspective:calc(var(--u)*60)}
 .fl{position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.rc.h.pz span{white-space:normal;font-size:calc(var(--u)*6);line-height:1.08}.slot.gft .t::after{content:' \1F381'}
 .slot.on .fl{transform:rotateX(-180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;border-radius:calc(var(--u)*.7);border:calc(var(--u)*.25) solid #b9831a;overflow:hidden}
 .front,.fc{background:#0b1f6e radial-gradient(rgba(140,175,255,.26) 25%,transparent 28%) 0 0/calc(var(--u)*.8) calc(var(--u)*.8)}
@@ -132,8 +133,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .xo i{width:calc(var(--u)*17);height:calc(var(--u)*22);font-size:calc(var(--u)*22);border-width:calc(var(--u)*.7);animation:pop .25s ease-out}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .rc{position:fixed;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(3,10,40,.94),rgba(3,10,40,.8))}
-.rc.on{display:flex;animation:rcf 3.2s ease forwards}
-@keyframes rcf{0%{opacity:0}10%{opacity:1}72%{opacity:1}100%{opacity:0}}
+.rc.on{display:flex;animation:rcf var(--ms,3.2s) ease forwards}
+@keyframes rcf{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
 .rc b{font-weight:400;font-size:calc(var(--u)*15);line-height:1;color:var(--gold);text-transform:uppercase;text-align:center;text-shadow:0 calc(var(--u)*.6) 0 #7a4b00,0 0 calc(var(--u)*4) rgba(255,200,60,.55);animation:rcz 3.2s ease forwards}
 @keyframes rcz{0%{transform:scale(.55)}12%{transform:scale(1.05)}18%{transform:scale(1)}}
 .rc span{font-size:calc(var(--u)*6.5);color:#fff;text-transform:uppercase;margin-top:calc(var(--u)*2);text-shadow:0 0 calc(var(--u)*2) #ff7a1a}
@@ -169,7 +170,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 </div>
 <div class="timer" id="b-timer"></div>
 <div class="xo" id="b-x"></div>
-<div class="rc h" id="b-rc"><img class="hst" data-h="card" alt="" id="rc-card"><img class="hst" data-h="point" alt="" id="rc-point"><img class="hst" data-h="podium" alt="" id="rc-podium"><b id="rc-t"></b><span id="rc-s" style="text-align:center"></span></div>
+<div class="rc h" id="b-rc"><img class="hst" data-h="card" alt="" id="rc-card"><img class="hst" data-h="point" alt="" id="rc-point"><img class="hst" data-h="podium" alt="" id="rc-podium"><img class="hst" data-h="cheer" alt="" id="rc-cheer" style="display:none"><img class="hst" data-h="sorry" alt="" id="rc-sorry" style="display:none"><b id="rc-t"></b><span id="rc-s" style="text-align:center"></span></div>
 <img class="hp" id="hp-sorry" data-h="sorry" alt=""><img class="hp" id="hp-watch" data-h="watch" alt="">
 <div class="lag" id="b-lag">Lost the host's phone – reconnecting…</div>
 <div class="bstart" id="b-start"><button id="b-go">Press OK to start</button><p>This turns on the sound and full screen</p></div>
@@ -209,7 +210,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .chip{min-height:44px;border-radius:99px;border:2px solid #3b5bd6;background:#163290;padding:6px 12px;cursor:pointer}.chip b{color:var(--gold);margin-left:4px}.chip.on{border-color:var(--gold);background:#3a2f08}.chip.p1{opacity:.6;text-decoration:line-through;border-style:dashed}
 .dupn{color:#ff9a90;font-weight:700;margin:0 0 8px}
 .cust{display:flex;gap:8px;margin-bottom:8px}.cust input{flex:1}.cust .btn{flex:none}
-#v-host input,#v-edit input,#v-edit textarea,#v-edit select{font-size:16px;background:#061033;border:2px solid #2c4fc4;border-radius:10px;padding:10px;min-height:44px;width:100%}
+#v-host input,#v-host textarea,#v-edit input,#v-edit textarea,#v-edit select{font-size:16px;background:#061033;border:2px solid #2c4fc4;border-radius:10px;padding:10px;min-height:44px;width:100%}
 label{display:block;font-weight:700;margin-bottom:6px}
 .scrow{display:flex;align-items:center;gap:6px;margin-top:10px}.scrow b{flex:1;text-align:center;font:400 40px/1 'Bebas Neue',sans-serif;color:var(--gold)}
 .help ol{margin:0;padding-left:20px;color:#cdd8ff}.help li{margin-bottom:6px}
@@ -277,6 +278,21 @@ function clean(d){const c=norm(d)||clone(DEFAULT);const f=r=>({...r,a:r.a.filter
 const fresh=d=>{if(!d)return d;const s=d.rounds.concat(d.fast).map(r=>r.q+'|'+r.a.map(x=>x.t+' '+x.p).join('|')).join('\n');let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h===449164997?null:d};
 let quiz=fresh(norm(LS.get('ff.quiz')))||clone(DEFAULT);
 
+/* ---------- prize answers: a few prizes hide behind random answers, never the top one ---------- */
+const PRIZES=['No washing-up tonight','First pick of the chocolates','You\u2019re in charge of the TV remote','The last roast potato','Somebody else makes your next drink','The comfiest seat all evening','Open one present early','You choose the next game','The other family make you a cuppa'];
+const pz=Object.assign({on:true,n:4,list:PRIZES},LS.get('ff.prizes')||{});
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function deal(all){ // all: a new game. Otherwise only rounds not yet started
+ const from=all?0:st.ri+(st.mode==='round'&&st.rev.some(Boolean)?1:0);
+ const old=all?[]:(st.gifts||[]).filter(g=>{const i=quiz.rounds.findIndex(r=>r.q===g.q);return i>=0&&i<from}),L=mix(pz.list.map(x=>x.trim()).filter(x=>x&&!old.some(g=>g.t===x)));
+ const rs=mix(quiz.rounds.filter((r,i)=>i>=from&&r.a.length>1)).slice(0,Math.max(0,Math.min(pz.n-old.length,L.length)));
+ st.gifts=old.concat(rs.map((r,k)=>({q:r.q,a:r.a[1+Math.floor(Math.random()*(r.a.length-1))].t,t:L[k],won:false})));
+}
+/* the questions changed: hide the prizes again if any were behind an answer that has gone */
+function regift(){if((st.gifts||[]).some(g=>!g.won&&!quiz.rounds.some(r=>r.q===g.q&&r.a.some(x=>x.t===g.a)))){deal(false);LS.set('ff.state',st)}}
+/* the gift in this round, with the place of its answer, or null */
+function gift(){if(!pz.on||!st.gifts)return null;const r=quiz.rounds[st.ri],g=r&&st.gifts.find(x=>x.q===r.q);if(!g)return null;const i=r.a.findIndex(x=>x.t===g.a);return i<0?null:{g,i}}
+
 /* ---------- game state (owned by the host phone) ---------- */
 const freshFast=()=>({p:0,rows:Array.from({length:6},()=>[null,null]),hideP1:false,target:150});
 const ST0={mode:'title',title:'Christmas Eve Family Showdown',teams:[{name:'Family A',score:0},{name:'Family B',score:0}],ri:0,rid:1,rev:[],cnt:[],showQ:true,strikes:0,bank:0,awarded:false,last:null,fast:freshFast(),fx:null,timer:null,win:0};
@@ -285,6 +301,7 @@ if(!Array.isArray(st.teams)||st.teams.length<2)st.teams=clone(ST0.teams);
 if(!st.fast||!Array.isArray(st.fast.rows)||st.fast.rows.length<6)st.fast=freshFast();
 if(!LS.get('ff.t150')){if(st.fast.target===200)st.fast.target=150;LS.set('ff.t150',1)}
 if(!Array.isArray(st.rev))st.rev=[];if(!Array.isArray(st.cnt))st.cnt=[];
+if(!st.gifts)deal(false);
 const FASTN=()=>Math.min(quiz.fast.length,6);
 const fastTotal=()=>{let s=0;st.fast.rows.forEach(pr=>pr.forEach(c=>{if(c&&c.st>=2)s+=c.p}));return s};
 
@@ -292,6 +309,7 @@ function pub(){
  const r=quiz.rounds[st.ri];
  const o={v:1,mode:st.mode,title:st.title,teams:st.teams,fx:st.fx,timer:st.timer,win:st.win};
  if(r)o.round={rid:st.rid,num:st.ri+1,q:st.showQ?r.q:'',mult:r.mult,bank:st.bank,strikes:st.strikes,slots:r.a.map((x,i)=>st.rev[i]?{t:x.t,p:x.p}:null)};
+ const gf=r&&gift();if(gf&&st.rev[gf.i])o.round.gift={i:gf.i,t:gf.g.t};
  else if(o.mode==='round')o.mode='title';
  o.fast={hideP1:st.fast.hideP1,target:st.fast.target,total:fastTotal(),rows:st.fast.rows.slice(0,FASTN()).map(pr=>pr.map(c=>c?{t:c.st>=1?c.t:null,p:c.st>=2?c.p:null}:null))};
  return o;
@@ -311,7 +329,7 @@ setInterval(()=>{if(view==='host')send()},2000);
 /* ---------- sounds (played on the TV) ---------- */
 const S={ctx:null,master:null,
  buf:{},theme:null,
- load(){const C=this.ctx;if(!C||this.loading)return;this.loading=1;[['correct','correct.mp3'],['wrong','wrong.mp3'],['theme','theme.mp3'],['loop','theme-loop.wav'],['award','award.mp3'],['win','win.mp3'],['sting','sting.mp3'],['click','click.mp3'],['duplicate','duplicate.mp3'],['timeup','timeup.mp3']].forEach(([n,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,no)=>{const p=C.decodeAudioData(a,ok,no);p&&p.then&&p.then(ok,no)})).then(b=>{this.buf[n]=b}).catch(()=>{}))},
+ load(){const C=this.ctx;if(!C||this.loading)return;this.loading=1;[['correct','correct.mp3'],['wrong','wrong.mp3'],['theme','theme.mp3'],['loop','theme-loop.wav'],['award','award.mp3'],['win','win.mp3'],['sting','sting.mp3'],['click','click.mp3'],['duplicate','duplicate.mp3'],['timeup','timeup.mp3'],['prize','../pub/sfx/win.mp3'],['missed','../freeze/sfx/wrong.mp3']].forEach(([n,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,no)=>{const p=C.decodeAudioData(a,ok,no);p&&p.then&&p.then(ok,no)})).then(b=>{this.buf[n]=b}).catch(()=>{}))},
  file(n,loop){const C=this.ctx,b=this.buf[n];if(!C||!b)return null;const s=C.createBufferSource();s.buffer=b;s.loop=!!loop;s.connect(this.master);s.start();return s},
  init(){try{if(!this.ctx){this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=.8;this.master.connect(this.ctx.destination)}this.ctx.resume&&this.ctx.resume();this.load()}catch(e){}},
  tone(f,d,type,v,at){const c=this.ctx;if(!c)return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.3,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+d+.05)},
@@ -320,6 +338,8 @@ const S={ctx:null,master:null,
  buzz(){if(this.file('wrong'))return;this.tone(185,.42,'sawtooth',.26);this.tone(187,.42,'square',.12);this.tone(139,.75,'sawtooth',.26,.42);this.tone(141,.75,'square',.12,.42)},
  blip(){if(this.file('click'))return;this.tone(880,.12,'square',.1)},
  dup(){if(this.file('duplicate'))return;this.tone(330,.18,'square',.2);this.tone(330,.26,'square',.2,.25)},
+ prize(){if(this.file('prize'))return;this.seq([523,659,784,1047,784,1047,1319],.13)},
+ missed(){if(this.file('missed'))return;this.seq([233,220,208,139],.3,'sawtooth',.15)},
  sting(){if(this.file('sting'))return;this.blip()},
  award(){if(this.file('award'))return;this.seq([523,659,784,1047],.11)},
  win(){if(this.file('win'))return;this.seq([523,523,659,784,0,659,784,1047,1047],.14);this.seq([262,0,330,0,392,0,523],.18,'sine',.15)},
@@ -339,26 +359,26 @@ function onState(m){
   if(s.mode==='round'&&s.round&&s.round.rid!==lastRid)roundCard(s.round);
   lastRid=s.round?.rid;
   if(s.mode==='fast'&&bs?.mode!=='fast'){clearTimeout(playFx.s);card('Big Money',s.fast?.target?'Target '+s.fast.target:'','podium')}
-  if(s.fx&&s.fx.id!==lastFx){lastFx=s.fx.id;playFx(s.fx)}
+  if(s.fx&&s.fx.id!==lastFx){lastFx=s.fx.id;playFx(s.fx,s.round?.gift?.t)}
   if(s.timer&&s.timer.id!==lastTimer){lastTimer=s.timer.id;startTimer(+s.timer.secs||15)}
   if(!s.timer&&lastTimer){lastTimer=null;stopTimer()}
  }
  bs=s;renderBoard();
 }
-function playFx(f){
+function playFx(f,gt){
  const t=f.type;
- if(t==='x'){S.buzz();showX(f.n||1)}else if(t==='steal'){S.buzz();showX(3);clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S.sting();card('Steal!','One guess for the bank','point')},1700)}else if(t==='theme')S.themeOn(f.n===1);else if(t==='themestop')S.themeOff();else if(S[t]&&['ding','buzz','blip','dup','award','win','title','sting'].includes(t))S[t]();
+ if((t==='prize'||t==='missed')){S.ding();clearTimeout(playFx.s);if(gt)playFx.s=setTimeout(()=>{S[t]();card(t==='prize'?'Prize answer!':'You missed\u2026',gt,t==='prize'?'cheer':'sorry',t==='prize'?6500:4200)},t==='prize'?1100:1700)}else if(t==='x'){S.buzz();showX(f.n||1)}else if(t==='steal'){S.buzz();showX(3);clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S.sting();card('Steal!','One guess for the bank','point')},1700)}else if(t==='theme')S.themeOn(f.n===1);else if(t==='themestop')S.themeOff();else if(S[t]&&['ding','buzz','blip','dup','award','win','title','sting'].includes(t))S[t]();
 }
 const WORDS=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 function roundCard(r){
  const n=+r.num||1;clearTimeout(playFx.s);
  card('Round '+(WORDS[n]||n),r.mult===2?'Double money':r.mult===3?'Triple money':'');
 }
-function card(t,s,h='card'){
- const o=$('b-rc');$('rc-t').textContent=t;$('rc-s').textContent=s;['card','point','podium'].forEach(k=>$('rc-'+k).style.display=k===h?'':'none');
- o.classList.add('on');fit($('rc-t'));fit($('rc-s'));
+function card(t,s,h='card',ms=3200){
+ const o=$('b-rc');$('rc-t').textContent=t;$('rc-s').textContent=s;o.classList.toggle('pz',h==='cheer'||h==='sorry');o.style.setProperty('--ms',ms+'ms');$('rc-t').fitted=$('rc-s').fitted=0;['card','point','podium','cheer','sorry'].forEach(k=>$('rc-'+k).style.display=k===h?'':'none');
+ o.classList.add('on');fit($('rc-t'));if(!o.classList.contains('pz'))fit($('rc-s'));else $('rc-s').style.fontSize='';
  o.classList.remove('on');void o.offsetWidth;o.classList.add('on');
- clearTimeout(card.t);card.t=setTimeout(()=>o.classList.remove('on'),3200);
+ clearTimeout(card.t);card.t=setTimeout(()=>o.classList.remove('on'),ms);
 }
 function showX(n){popHost('sorry',1650);const o=$('b-x');o.innerHTML='<i>X</i>'.repeat(Math.max(1,Math.min(3,n)));o.classList.add('on');clearTimeout(showX.t);showX.t=setTimeout(()=>o.classList.remove('on'),1600)}
 function startTimer(secs){stopTimer();let left=secs;const el=$('b-timer');el.textContent=left;el.classList.add('on');tInt=setInterval(()=>{left--;el.textContent=Math.max(0,left);if(left<=0){clearInterval(tInt);tInt=null;S.timeup();popHost('watch',3200);setTimeout(()=>{if(!tInt)el.classList.remove('on')},3000)}},1000)}
@@ -393,7 +413,7 @@ function renderRound(r){
   g.className='grid '+(two?'two':'one');g.style.gridTemplateRows=`repeat(${rows},1fr)`;
   g.innerHTML=r.slots.map((_,i)=>`<div class="slot"><div class="fl"><div class="face front"><b>${i+1}</b></div><div class="face back"><span class="t"></span><span class="p"></span></div></div></div>`).join('');
  }
- [...g.children].forEach((el,i)=>{const x=r.slots[i];el.classList.toggle('on',!!x);if(x){const t=el.querySelector('.t');if(t.textContent!==x.t)t.textContent=x.t;fit(t);el.querySelector('.p').textContent=x.p}});
+ [...g.children].forEach((el,i)=>{const x=r.slots[i];el.classList.toggle('gft',!!(r.gift&&r.gift.i===i));el.classList.toggle('on',!!x);if(x){const t=el.querySelector('.t');if(t.textContent!==x.t)t.textContent=x.t;fit(t);el.querySelector('.p').textContent=x.p}});
 }
 function renderFast(f){
  $('bf-grid').innerHTML=f.rows.map(pr=>[0,1].map(p=>{const c=pr[p],hid=p===0&&f.hideP1;const t=c&&!hid&&c.t!=null?c.t:'',pt=c&&!hid&&c.p!=null?c.p:'';return `<div class="fc"><span class="t">${esc(t)}</span><span class="p">${esc(pt)}</span></div>`}).join('')).join('');
@@ -442,6 +462,7 @@ function hGame(){
  ${live?`<div class="row"><button class="btn ghost" data-act="showq">${st.showQ?'Hide question on TV':'Show question on TV'}</button><button class="btn ghost" data-act="rshow" data-confirm="1">Restart round</button></div>`:`<button class="btn gold wide" data-act="rshow">Show this round on TV</button>`}
  </div>
  <div class="card"><div class="bank"><span>Bank</span><b>${st.bank}</b>${st.awarded?`<em>given to ${T(st.last?.t??0)}</em>`:''}</div>
+ ${(g=>g?`<p class="cur">\u{1F381} ${g.g.won?`Prize won: <b>${esc(g.g.t)}</b>`:st.rev[g.i]?`Nobody found the prize: ${esc(g.g.t)}`:'There\u2019s a prize hidden in this round. Which answer? Even you don\u2019t know.'}</p>`:'')(gift())}
  ${r.a.map((x,i)=>`<button class="ans ${st.rev[i]?'rev':''}" data-act="rev" data-i="${i}"><b>${i+1}</b><span class="t">${esc(x.t)}</span><span class="p">${x.p}</span></button>`).join('')}
  <button class="btn ghost wide" data-act="revall">Reveal the rest (no points)</button></div>
  <div class="card"><h3>Wrong answers</h3><div class="row"><button class="btn red" data-act="x1">Single X</button><button class="btn red" data-act="strike">Strike ${st.strikes}/3</button><button class="btn ghost" data-act="unstrike" ${st.strikes?'':'disabled'}>Undo strike</button></div></div>
@@ -469,9 +490,14 @@ function hBig(){
  <div class="row"><button class="btn gold" data-act="fwin">Play winning fanfare</button><button class="btn ghost" data-act="breset" data-confirm="1">Clear Big Money</button></div></div>
  ${screens()}`;
 }
+let pzNote='';
 function hTeams(){return linkCard(1)+`<div class="card"><label for="h-title">Game title on the TV</label><input id="h-title" data-in="title" value="${esc(st.title)}"></div>
  ${[0,1].map(t=>`<div class="card"><label for="h-n${t}">Family ${t+1} name</label><input id="h-n${t}" data-in="name" data-t="${t}" value="${T(t)}">
  <div class="scrow"><button class="btn sq" data-act="sc" data-t="${t}" data-v="-10">−10</button><button class="btn sq" data-act="sc" data-t="${t}" data-v="-1">−1</button><b>${st.teams[t].score}</b><button class="btn sq" data-act="sc" data-t="${t}" data-v="1">+1</button><button class="btn sq" data-act="sc" data-t="${t}" data-v="10">+10</button></div></div>`).join('')}
+ <div class="card"><h3>Prize answers</h3><p class="cur">${pz.on?'Some prizes are hidden behind random answers. Reveal one and the TV goes wild.':'Prize answers are off.'}</p>
+ ${pz.on?`<div class="scrow"><button class="btn sq" data-act="pzn" data-v="-1" aria-label="Fewer prizes">\u2212</button><b>${pz.n}</b><button class="btn sq" data-act="pzn" data-v="1" aria-label="More prizes">+</button></div><p class="cur">prizes hidden per game</p>
+ <label for="h-pz">Prizes, one per line</label><textarea id="h-pz" data-in="prizes" rows="9">${esc(pz.list.join('\n'))}</textarea><p class="cur">${pzNote||'Changed the list? Hide them again so the new ones are used.'}</p><button class="btn gold wide" data-act="pzdeal">Hide them again</button>`:''}
+ <button class="btn ghost wide" data-act="pzon">${pz.on?'Turn prize answers off':'Turn prize answers on'}</button></div>
  <div class="card"><button class="btn ghost wide" data-act="reset" data-confirm="1">New game (scores back to 0)</button></div>
  <div class="card help"><h3>Setting up the TV</h3><ol><li>On the Fire Stick, open Silk and go to this site, then choose TV board.</li><li>Press OK on the remote to start the sound and full screen. The TV shows a 4-letter code.</li><li>On your phone, open the host controller and enter that code. The pill at the top should say TV linked.</li><li>If the TV ever stops updating, reload the board and press OK again. It keeps the same code, and the scores are kept on your phone.</li></ol></div>`}
 function newRound(){st.mode='round';st.rid++;st.rev=[];st.cnt=[];st.strikes=0;st.bank=0;st.awarded=false;st.last=null;st.showQ=true}
@@ -481,12 +507,14 @@ function act(a,d){
  case 'tab':htab=d.v;LS.set('ff.tab',htab);renderHost();scrollTo(0,0);return;
  case 'rgo':if(st.mode==='round'&&st.bank>0&&!st.awarded&&bankWarn!==st.rid){bankWarn=st.rid;return renderHost()}
   st.ri=Math.max(0,Math.min(quiz.rounds.length-1,st.ri+(+d.v)));newRound();return commit('sting');
- case 'rshow':newRound();return commit('sting');
+ case 'rshow':{const gr=gift();if(gr)gr.g.won=false}newRound();return commit('sting');
  case 'showq':st.showQ=!st.showQ;return commit();
  case 'rev':{const i=+d.i,x=r&&r.a[i];if(!x)return;st.rev[i]=!st.rev[i];
+  const gf=gift(),hit=gf&&gf.i===i;if(hit&&!st.rev[i])gf.g.won=false;
   if(st.rev[i]){if(!st.awarded){st.cnt[i]=true;st.bank+=x.p*r.mult}}else if(st.cnt[i]&&!st.awarded){st.bank-=x.p*r.mult;st.cnt[i]=false}
+  if(hit&&st.rev[i]&&!st.awarded&&!gf.g.won){gf.g.won=true;return commit('prize')}
   return commit(st.rev[i]?'ding':null)}
- case 'revall':if(!r)return;r.a.forEach((_,i)=>st.rev[i]=true);return commit('ding');
+ case 'revall':if(!r)return;const gm=gift(),miss=gm&&!gm.g.won&&!st.rev[gm.i];r.a.forEach((_,i)=>st.rev[i]=true);return commit(miss?'missed':'ding');
  case 'x1':return commit('x',1);
  case 'strike':{const w=st.strikes;st.strikes=Math.min(3,w+1);return commit(w===2?'steal':'x',st.strikes)}
  case 'unstrike':st.strikes=Math.max(0,st.strikes-1);return commit();
@@ -508,12 +536,16 @@ function act(a,d){
  case 'bclr':f.rows[+d.i][f.p]=null;dupNote={};return commit();
  case 'fwin':return commit('win');
  case 'breset':st.fast=Object.assign(freshFast(),{target:f.target});st.timer=null;return commit();
+ case 'pzon':pz.on=!pz.on;LS.set('ff.prizes',pz);return commit();
+ case 'pzn':pz.n=Math.max(1,Math.min(10,pz.n+(+d.v)));LS.set('ff.prizes',pz);deal(false);return commit();
+ case 'pzdeal':deal(false);pzNote='Hidden in '+st.gifts.filter(g=>!g.won).length+' rounds. No peeking!';return commit();
  case 'sc':st.teams[+d.t].score+=(+d.v);return commit();
- case 'reset':st.teams.forEach(t=>t.score=0);st.ri=0;newRound();st.mode='title';st.timer=null;st.fast=Object.assign(freshFast(),{target:f.target});return commit('title');
+ case 'reset':st.teams.forEach(t=>t.score=0);st.ri=0;deal(true);newRound();st.mode='title';st.timer=null;st.fast=Object.assign(freshFast(),{target:f.target});return commit('title');
  }
 }
 $('v-host').addEventListener('input',e=>{
  const el=e.target,k=el.dataset.in;
+ if(k==='prizes'){pz.list=el.value.split('\n');LS.set('ff.prizes',pz);return}
  if(k==='title')st.title=el.value;else if(k==='name')st.teams[+el.dataset.t].name=el.value;else if(el.id==='b-tgt')st.fast.target=Math.max(0,parseInt(el.value)||0);else return;
  LS.set('ff.state',st);send();
 });
@@ -553,7 +585,7 @@ function edInput(e){
 }
 $('v-edit').addEventListener('input',edInput);$('v-edit').addEventListener('change',e=>{if(e.target.tagName==='SELECT')edInput(e)});
 async function save(){
- quiz=clean(draft);draft=clone(quiz);dirty=false;LS.set('ff.quiz',quiz);LS.del('ff.draft');
+ quiz=clean(draft);draft=clone(quiz);dirty=false;LS.set('ff.quiz',quiz);LS.del('ff.draft');regift();
  estat('Saved on this device');renderEdit();
  send();
 }
@@ -709,7 +741,7 @@ route();
 /* master question list: see master.js */
 if(gmAt){
  window.MasterGame={game:gmAt,view:()=>view,get:()=>quiz,save:()=>save(),unsaved:()=>dirty,playing:()=>st.mode!=='title',
-  set(d){const n=norm(d);if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('ff.quiz',n);LS.del('ff.draft');renderEdit();renderHost();send();return true}};
+  set(d){const n=norm(d);if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('ff.quiz',n);LS.del('ff.draft');regift();renderEdit();renderHost();send();return true}};
  const s=document.createElement('script');s.src='../master.js';document.body.append(s);
 }
 }
