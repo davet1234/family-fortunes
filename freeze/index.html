@@ -104,11 +104,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tm{flex:1;background:#1d4656;color:#fff;border-radius:calc(var(--u)*1.2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 calc(var(--u)*.6);text-align:center}
 .tm span{font-size:calc(var(--u)*1.9);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm b{font-size:calc(var(--u)*4.4);line-height:1.05}
+/* five to eight players */
+.many{gap:calc(var(--u)*.5)}.many .tm{min-width:0;flex:1 1 0;padding:0 calc(var(--u)*.4)}.many .tm span{font-size:calc(var(--u)*1.9*var(--k,1))}.many .tm b{font-size:calc(var(--u)*4)}.many .w2{white-space:normal!important;text-overflow:clip!important;line-height:1.1}.many .w2+b{font-size:calc(var(--u)*3.6)}
 .tm.act{background:#ffb52e;color:var(--ink)}
 .tm.zero{background:#c9f3ff;color:var(--ink)}
 .tm small{font-size:calc(var(--u)*1.6);line-height:1.2}.tm.pp b{font-size:calc(var(--u)*3.4)}
 .slim .mid{height:calc(var(--u)*35.6)}.slim .tms{height:calc(var(--u)*5.2)}
 .slim .tm{flex-direction:row;gap:calc(var(--u)*1.2)}.slim .tm span{min-width:0}.slim .tm b,.slim .tm.pp b{font-size:calc(var(--u)*3.4)}
+.slim .many .tm{flex-direction:column;gap:0}.slim .many .tm span{font-size:calc(var(--u)*1.7*var(--k,1));line-height:1.15}.slim .many .tm b{font-size:calc(var(--u)*2.7);line-height:1}
 .h2{position:absolute;left:0;right:0;top:calc(var(--u)*1);text-align:center;color:#fff;font-size:calc(var(--u)*6);font-weight:700;line-height:1.1}
 /* the quiz host: cut-outs that stand at the bottom of the TV. .hst belongs to one screen, .hp pops up over any of them */
 .hst,.hp{position:fixed;bottom:0;left:calc(50% - var(--u)*49);height:calc(var(--u)*50);width:auto;pointer-events:none;filter:drop-shadow(0 0 calc(var(--u)*1) rgba(0,0,0,.4))}
@@ -119,10 +122,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 @keyframes hup{0%,100%{transform:translateY(110%)}14%{transform:translateY(-3%)}20%,84%{transform:none}}
 @media(prefers-reduced-motion:reduce){.hst{animation:none}.hp.on{animation:none;transform:none}}
 #s-title .lgo{left:62%}#s-title p{left:calc(var(--u)*24)}
-#s-scores .h2,#s-pick .h2,#s-win .h2,#s-win .big{left:calc(var(--u)*33)}#s-win .h2{font-size:calc(var(--u)*4.6)}#s-win .troph{left:67%;height:calc(var(--u)*20)}#s-win .big{top:calc(var(--u)*8.5);font-size:calc(var(--u)*7.4)}#s-win .big.lng{font-size:calc(var(--u)*5.4);line-height:1.12}#s-pick .h2{font-size:calc(var(--u)*4.8)}
+#s-scores .h2,#s-pick .h2,#s-win .h2,#s-win .big{left:calc(var(--u)*33)}#s-win .h2{font-size:calc(var(--u)*4.6)}#s-win .troph{left:67%;height:calc(var(--u)*20)}#s-win .big{top:calc(var(--u)*8.5);font-size:calc(var(--u)*7.4)}#s-win .big.lng{font-size:calc(var(--u)*5.4*var(--k,1));line-height:1.12}#s-pick .h2{font-size:calc(var(--u)*4.8)}
 .zero-o .hst{height:calc(var(--u)*46);animation:none}.zero-o.on b{margin-left:calc(var(--u)*29);font-size:calc(var(--u)*8.6)}
-.rows{position:absolute;left:calc(var(--u)*35);right:calc(var(--u)*2);top:calc(var(--u)*10.5);display:grid;gap:calc(var(--u)*.9)}
-.rows div{background:#fff;border-radius:calc(var(--u)*1.2);display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.9);font-weight:600}
+.rows{position:absolute;left:calc(var(--u)*35);right:calc(var(--u)*2);top:calc(var(--u)*10.5);max-height:calc(var(--u)*42);display:grid;gap:calc(var(--u)*.9*var(--k,1))}
+.rows span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows div{box-shadow:0 0 0 calc(var(--u)*.2) rgba(20,50,70,.2);background:#fff;border-radius:calc(var(--u)*1.2);display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*.6*var(--k,1)) calc(var(--u)*2);font-size:calc(var(--u)*2.9*var(--k,1));font-weight:600}
 .rows .out{opacity:.6}.rows span:last-child{color:var(--deep);display:flex;align-items:center;gap:.3em}
 .rows svg,.tm svg{width:1.1em;height:1.1em;color:inherit;vertical-align:-.15em}
 .opts{position:absolute;left:calc(var(--u)*33);right:0;top:calc(var(--u)*14);display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.4)}
@@ -452,7 +456,21 @@ function drop(a,id){
  setTimeout(step,900);
 }
 const show=n=>document.querySelectorAll('#v-board .scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+n));
-function renderBoard(){
+/* shrink things until they fit, so eight players work as well as two teams */
+const shrink=(e,over,min=.4)=>{if(!e)return;for(let k=1;k>=min;k-=.03){e.style.setProperty('--k',k.toFixed(2));if(!over(e))break}};
+/* a name in the bottom bar: smaller if it needs to be, then onto two lines */
+function fitName(e,one){
+ const p=e.parentElement,c=getComputedStyle(p),room=p.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),w=()=>e.scrollWidth>e.clientWidth||e.offsetWidth>room-1;
+ e.classList.remove('w2');shrink(e,w,one?.7:.84);
+ if(!one&&w()){e.classList.add('w2');let k=1;for(;k>.56&&(e.scrollWidth>e.clientWidth||e.offsetHeight>parseFloat(getComputedStyle(e).fontSize)*2.6);k-=.03)e.style.setProperty('--k',k.toFixed(2));if(k<1)e.style.setProperty('--k',(k-.05).toFixed(2))}
+}
+function fitAll(){
+ const r=$('sc-rows');if(r.offsetParent)shrink(r,()=>r.scrollHeight>r.clientHeight+1);
+ const w=$('w-n');if(w.offsetParent)shrink(w,()=>w.scrollWidth>w.clientWidth+1||w.offsetHeight>w.offsetParent.clientHeight*.32);
+ document.querySelectorAll('.many .tm span').forEach(e=>fitName(e,$('s-play').classList.contains('slim')));
+}
+function renderBoard(a){drawBoard(a);if(bs)fitAll()}
+function drawBoard(){
  const s=bs;if(!s)return;
  const m=s.mode==='play'&&s.p?'play':s.mode==='pick'&&s.opts?'pick':['scores','win'].includes(s.mode)?s.mode:'title';show(m);$('v-board').classList.toggle('nt',m==='title'||m==='win');
  if(m!=='play'){$('cold').style.opacity=m==='win'?.85:.3}
@@ -484,7 +502,7 @@ function renderPlay(s,old){
   h=`<div class="now card">${w?`<span>${esc(w)}</span>`:''}<b class="${t.length>22?'long':''} ${a&&!a.ok&&!dropping?'no':''}">${esc(t)}</b></div><div class="said">${old.log.map(x=>`<div class="${x.ok?'':'no'}">${esc(x.t)}<b>${esc(x.n)}</b></div>`).join('')}</div>`;
  }
  $('s-play').classList.toggle('slim',!!p.clues&&p.clues.length>8);$('p-mid').innerHTML=h;fitMid();
- $('p-tms').innerHTML=old.tms.map(t=>`<div class="tm ${t.act&&!dropping?'act':''} ${s.sec==='final'&&t.v===0?'zero':''} ${t.pips!=null?'pp':''}"><span>${esc(t.name)}</span><b>${t.v==null?'\u2013':esc(t.v)}</b>${t.pips!=null?`<small>${FLAKE.repeat(Math.min(2,+t.pips||0))||'0 points'}</small>`:''}</div>`).join('');
+ $('p-tms').classList.toggle('many',old.tms.length>4);$('p-tms').innerHTML=old.tms.map(t=>`<div class="tm ${t.act&&!dropping?'act':''} ${s.sec==='final'&&t.v===0?'zero':''} ${t.pips!=null?'pp':''}"><span>${esc(t.name)}</span><b>${t.v==null?'\u2013':esc(t.v)}</b>${t.pips!=null?`<small>${FLAKE.repeat(Math.min(2,+t.pips||0))||'0 points'}</small>`:''}</div>`).join('');
 }
 /* host pictures load on the TV only */
 function hostPics(){if(location.hash==='#board')document.querySelectorAll('img[data-h]').forEach(e=>{e.src='../host/'+e.dataset.h+'.webp';e.removeAttribute('data-h')})}
@@ -532,7 +550,7 @@ function endBox(ip,q){
  if(tab==='round'){
   if(!even)h+=`<p class="note" style="margin:10px 0 0">When every team has given the same number of answers, you can finish the round.</p>`;
   else{h+=`<div class="r"><button class="b go2" data-a="star" ${st.awarded?'disabled':''}>${st.awarded?'Snowflake given':'Snowflake to '+low.map(N).join(' and ')}</button></div>`;
-   if(ip.length>2)h+=high.length===1?`<div class="r"><button class="b red" data-a="out" data-v="${high[0]}" data-c="1">Knock out ${N(high[0])} (${hi})</button></div>`:`<p class="note" style="margin:10px 0 0">Tied for warmest: ${high.map(N).join(' and ')}. Give everyone another answer to split them.</p>`}
+   if(ip.length>2)h+=high.length===1?`<div class="r"><button class="b red" data-a="out" data-v="${high[0]}" data-c="1">Knock out ${N(high[0])} (${hi})</button></div>`:`<p class="note" style="margin:10px 0 0">Tied for warmest: ${high.map(N).join(' and ')}. ${spent()?'There aren\u2019t enough clues left to split them, so keep them all in.':'Give everyone another answer to split them.'}</p>`}
   h+=`<div class="r"><button class="b" data-a="next" ${st.qi.round>=byKind('round').length-1?'disabled':''}>Next round</button></div>`;
  }
  if(tab==='duel'){
@@ -550,9 +568,12 @@ function renderList(){
  const rows=an.map((a,i)=>({a,i})).filter(({a})=>!f||plain(a.t+' '+(a.c||'')).includes(f));
  e.innerHTML=rows.map(({a,i})=>{const u=st.log.some(x=>x.i===i&&(x.ok||q.type==='clue'));return `<button class="${u?'used':sel===i?'sel':''} ${a.n===0?'z':''}" data-a="sel" data-v="${i}" ${u?'disabled':''}><span>${a.c?`<small>${i+1}. ${esc(a.c)}</small>`:''}${esc(a.t)}</span><b>${a.n}</b></button>`}).join('')||'<p class="note" style="margin:0">Not on the list. If you\u2019re sure it\u2019s right, use \u201cRight, not listed\u201d below. It scores 0.</p>';
 }
+/* too few clues left for everyone to have another go */
+const spent=()=>{const q=Q(),ip=inPlay();if(!q||q.type!=='clue'||st.sec!=='round')return false;const c=ip.map(cnt),left=parse(q).filter((_,i)=>!st.log.some(x=>x.i===i)).length;return c[0]>0&&c.every(n=>n===c[0])&&left<ip.length};
 function renderDock(live){
  const d=$('dock'),q=live&&Q();d.hidden=!live;if(!live)return;
  const full=st.sec==='final'&&st.log.length>=3,a=sel!=null?parse(q)[sel]:null,clue=q.type==='clue';
+ if(spent()){d.innerHTML='<div class="in"><p style="margin:0">Everyone has had the same number of goes, and there aren\u2019t enough clues left for another. Finish the round under Wrap up.</p></div>';return}
  d.innerHTML=`<div class="in"><p>${full?'All three answers are in.':a?`${N(st.cur)}: ${esc(a.t)}`:clue?`${N(st.cur)}: tap the clue they picked`:`${N(st.cur)}: tap or type their answer`}</p><div class="r" style="margin:0"><button class="b go2" data-a="check" ${a&&!full?'':'disabled'}>Check it</button><button class="b red" data-a="wrong" ${full||(clue&&!a)?'disabled':''}>Wrong</button>${clue?'':`<button class="b pl" data-a="extra" ${full||!find.trim()?'disabled':''}>Right, not listed</button>`}</div></div>`;
 }
 function hTeams(){return linkBox(1)+`<div class="box"><h2>Teams</h2>${st.teams.map((t,i)=>`<div class="tr"><input id="tn${i}" data-tn="${i}" value="${esc(t.name)}" aria-label="Team ${i+1} name"><button class="b pl" data-a="deltm" data-v="${i}" data-c="1" ${st.teams.length<3?'disabled':''} aria-label="Remove team ${i+1}">✕</button></div><div class="r" style="margin:0 0 14px"><button class="b pl" data-a="stm" data-v="${i}">−1</button><span style="text-align:center;align-self:center">${t.stars} snowflake${t.stars===1?'':'s'}</span><button class="b pl" data-a="stp" data-v="${i}">+1</button><button class="b ${t.out?'red':'pl'}" data-a="tog" data-v="${i}">${t.out?'Out: bring back':'In the game'}</button></div>`).join('')}<button class="b w" data-a="addtm" ${st.teams.length>7?'disabled':''}>Add a team</button></div>

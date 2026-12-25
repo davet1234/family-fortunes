@@ -86,7 +86,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 #s-intro .n{background:var(--brass);color:var(--ink);border-radius:9em;padding:.1em 1em;font-size:calc(var(--u)*3)}
 #s-intro h1{margin:0;font-size:calc(var(--u)*8.4);line-height:1.02}
 #s-intro p{margin:0;font-size:calc(var(--u)*3.3);line-height:1.3;max-width:24em}
-.jk{color:#f3cf6b;font-weight:700;font-size:calc(var(--u)*2.6);min-height:1.3em}
+.jk{color:#f3cf6b;font-weight:700;font-size:calc(var(--u)*2.6*var(--k,1));min-height:1.3em}
 .hdr{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;font-size:calc(var(--u)*2.5);height:calc(var(--u)*5)}
 .hdr b{color:#f3cf6b;font-size:calc(var(--u)*3)}
 .qb{position:absolute;left:0;right:0;top:calc(var(--u)*7);bottom:calc(var(--u)*1);display:grid;grid-template-columns:calc(var(--u)*17) 1fr;gap:calc(var(--u)*3);align-content:center;align-items:center}
@@ -119,12 +119,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media(prefers-reduced-motion:reduce){.hst{animation:none}.hp.on{animation:none;transform:none}}
 #s-title{padding-left:calc(var(--u)*25)}#s-title .hst{height:calc(var(--u)*47)}
 #s-intro .mid:not(.mu){left:calc(var(--u)*35)}#s-intro .mid:not(.mu) h1{font-size:calc(var(--u)*7.2)}#s-intro .hst{display:none}#s-intro:not(.w) .mid:not(.mu)~.hc,#s-intro.w .hw{display:block}
-#s-intro.w .troph{height:calc(var(--u)*20)}
+#s-intro.w .troph{height:calc(var(--u)*20)}#s-intro.w .mid:not(.mu) h1{font-size:calc(var(--u)*7.2*var(--k,1));max-width:calc(var(--u)*59)}
 .chk{position:absolute;inset:calc(var(--u)*1) calc(var(--u)*3);background:#26302c;border:calc(var(--u)*1.4) solid #7a4b26;border-radius:calc(var(--u)*1);padding:calc(var(--u)*1.6) calc(var(--u)*3);display:flex;flex-direction:column}
 .chk h2{margin:0 0 .2em;text-align:center;font-size:calc(var(--u)*4.8);line-height:1.1}
-.chk table{width:100%;border-collapse:collapse;font-size:calc(var(--u)*3);font-weight:700;margin:auto 0}
-.chk th{font-size:calc(var(--u)*2);color:#b9c7be;font-weight:700;text-align:center;padding:0 .3em}.chk th:first-child,.chk td:first-child{text-align:left}
-.chk td{text-align:center;padding:calc(var(--u)*.55) .3em;border-top:calc(var(--u)*.2) dashed #5c6a63}
+.chk table{width:100%;border-collapse:collapse;font-size:calc(var(--u)*3*var(--k,1));font-weight:700;margin:auto 0}
+.chk th{font-size:calc(var(--u)*2*(.4 + .6*var(--k,1)));color:#b9c7be;font-weight:700;text-align:center;padding:0 .3em}.chk th:first-child,.chk td:first-child{text-align:left}
+.chk td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(var(--u)*30)}
+.chk td{text-align:center;line-height:1.15;padding:calc(var(--u)*.55*var(--k,1)) .3em;border-top:calc(var(--u)*.2) dashed #5c6a63}
 .chk td:last-child{font-size:1.35em;color:#f3cf6b}.chk .j{color:#f3cf6b}
 .clk{position:absolute;right:calc(var(--u)*2);bottom:calc(var(--u)*2);width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;background:var(--berry);color:#fff;border:calc(var(--u)*.7) solid var(--brass);display:none;place-items:center;font-size:calc(var(--u)*4.6);z-index:4}.clk.on{display:grid}
 .lag{position:absolute;left:50%;top:calc(var(--u)*1);transform:translateX(-50%);background:var(--ink);border-radius:9em;padding:.3em 1em;font-size:calc(var(--u)*1.8);display:none;z-index:6}.lag.on{display:block}
@@ -486,12 +487,21 @@ const picArt=p=>{p=PIC.includes(p)?p:'ships';return `<img src="art/${p}.jpg" alt
 let picsIn=null;const loadPics=()=>{if(!picsIn)picsIn=[...PIC,'pub','reindeer','jukebox','trophy','logo'].map(p=>{const i=new Image();i.src=`art/${p}.${p==='trophy'||p==='logo'?'webp':'jpg'}`;return i})};
 const juk=n=>`<div class="juk"><img src="art/jukebox.jpg" alt="">${n?`<div class="mat slab">${n}</div>`:''}</div>`;
 const sign=p=>`<div class="sgn"><div class="in-s">${picArt(p)}</div></div>`;
-function renderBoard(){
+/* shrink things until they fit, so eight players work as well as two teams */
+const shrink=(e,over,min=.4)=>{if(!e)return;for(let k=1;k>=min;k-=.03){e.style.setProperty('--k',k.toFixed(2));if(!over(e))break}};
+const joinN=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function fitAll(){
+ const c=$('chk');if(c.offsetParent)shrink(c,()=>{const t=c.querySelector('table');return c.scrollHeight>c.clientHeight+1||t&&t.offsetWidth>c.querySelector('h2').offsetWidth+1});
+ const m=$('i-m'),big=()=>{const r=m.getBoundingClientRect(),k=[...m.querySelectorAll('.jk,h1,.n,p,.troph')];return k.some(e=>{const b=e.getBoundingClientRect();return b.height&&(b.top<r.top-1||b.bottom>r.bottom+1)})||k.some(e=>e.scrollWidth>e.clientWidth+1&&e.tagName==='H1')};
+ if(m.offsetParent)shrink(m,big);
+}
+function renderBoard(){drawBoard();if(bs)fitAll()}
+function drawBoard(){
  const s=bs;if(!s)return;
  const scr=s.mode==='round'?(s.k==='intro'?'intro':s.k==='score'?'score':'q'):s.mode==='tie'&&s.q?'q':s.mode==='win'?'intro':'title';
  document.querySelectorAll('#v-board .scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+scr));
  $('wal').className='wal'+(scr==='title'?' t':scr==='intro'?' i':'');$('i-m').classList.toggle('mu',scr==='intro'&&!!s.mu);$('s-intro').classList.toggle('w',s.mode==='win');
- if(s.mode==='win'){$('i-m').innerHTML=`<img class="troph" src="art/trophy.webp" alt=""><div class="n">Quiz champions</div><h1 class="slab" ${(s.win||[]).join(" and ").length>26?'style="font-size:calc(var(--u)*5.4)"':''}>${esc((s.win||[]).join(' and '))}</h1>`;return}
+ if(s.mode==='win'){$('i-m').innerHTML=`<img class="troph" src="art/trophy.webp" alt=""><div class="n">Quiz champions</div><h1 class="slab">${esc(joinN(s.win||[]))}</h1>`;return}
  if(scr==='intro'){$('i-m').innerHTML=`${s.mu?juk('')+'<div>':''}<div class="n">Round ${esc(s.rn)} of ${esc(s.rt)}</div><h1 class="slab">${esc(s.title)}</h1><p>${esc(s.intro)}</p><div class="jk">${s.jk&&s.jk.length?'Joker played: '+esc(s.jk.join(', ')):''}</div>${s.mu?'</div>':''}`;return}
  if(scr==='score'){const t=s.tab;$('chk').innerHTML=`<h2 class="slab">Scores after round ${esc(s.rn)}</h2><table><tr><th></th>${t.n.map(n=>`<th>R${esc(n)}</th>`).join('')}<th>Total</th></tr>${t.rows.map(r=>`<tr><td>${esc(r.name)}</td>${r.c.map(c=>`<td class="${c.j?'j':''}">${c.v==null?'\u2013':esc(c.j?c.v*2:c.v)}${c.j?'*':''}</td>`).join('')}<td class="slab">${esc(r.s)}</td></tr>`).join('')}</table>${t.rows.some(r=>r.c.some(c=>c.j))?'<div style="text-align:center;font-size:calc(var(--u)*2);color:#f3cf6b">* Joker: double points</div>':''}`;return}
  if(scr!=='q')return;
@@ -505,6 +515,7 @@ function renderBoard(){
  else h=`<div class="qb ${q.tune?'mu':''}">${q.tune?juk(q.i+1):`<div class="mat slab">${s.mode==='tie'?'?':q.i+1}</div>`}<div class="qt ${q.a!=null||q.q.length>95?'sm':''}">${esc(q.q)}${q.pts>1?`<br><small>${esc(q.pts)} points</small>`:''}</div>${q.tune?`<div class="pins">${'<i></i>'.repeat(26)}</div>`:''}${big(q.a)}</div>`;
  $('q-m').innerHTML=h;
 }
+addEventListener('resize',()=>{if(view==='board'&&bs)fitAll()});document.fonts?.ready.then(()=>{if(view==='board'&&bs)fitAll()});
 /* host pictures load on the TV only */
 function hostPics(){if(location.hash==='#board')document.querySelectorAll('img[data-h]').forEach(e=>{e.src='../host/'+e.dataset.h+'.webp';e.removeAttribute('data-h')})}
 hostPics();addEventListener('hashchange',hostPics);
