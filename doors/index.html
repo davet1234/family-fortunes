@@ -144,6 +144,29 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sw{display:grid;grid-template-columns:calc(var(--u)*40) 1fr;align-items:center;gap:calc(var(--u)*3)}
 .sw .val{font-size:calc(var(--u)*17);line-height:1;color:var(--berry);text-align:center}
 .sw .val small{display:block;font-size:calc(var(--u)*3)}
+/* what's missing */
+.tray{display:grid;grid-template-columns:repeat(5,calc(var(--u)*14.2));gap:calc(var(--u)*1.4);justify-content:center}
+.tray.n8{grid-template-columns:repeat(4,calc(var(--u)*14.2))}.tray.n6{grid-template-columns:repeat(3,calc(var(--u)*14.2))}
+.tray div{position:relative;height:calc(var(--u)*14.2);border:calc(var(--u)*.6) solid #fff;border-radius:calc(var(--u)*1.6);overflow:hidden;background:#5fb3cf}
+.tray img,.tray svg{width:100%;height:100%;object-fit:cover;display:block}
+.tray .dim{opacity:.32}.tray .gone{border-color:var(--gold);animation:pop .35s ease-out}
+.tray b{position:absolute;left:0;right:0;bottom:0;background:var(--gold);color:var(--ink);text-align:center;font-size:calc(var(--u)*1.7);line-height:1.5}
+.tl{margin:0;text-align:center;font-size:calc(var(--u)*2.7);line-height:1.25;font-weight:800;min-height:1.25em}
+/* act, hum or draw */
+.actc{grid-template-columns:auto auto;justify-content:center;gap:calc(var(--u)*4);min-height:calc(var(--u)*26);text-align:left}
+.actc i{font-style:normal;font-size:calc(var(--u)*16);line-height:1.1}.actc b{display:block;font-size:calc(var(--u)*7.5);line-height:1;color:var(--hdg)}
+.actc span{display:block;margin-top:.35em;font-size:calc(var(--u)*3.6)}.actc small{display:block;font-size:calc(var(--u)*2.3);color:var(--mute);margin-top:.35em}
+/* gold rings */
+.rgs{display:flex;justify-content:center;gap:calc(var(--u)*3)}
+.rgs i{width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;border:calc(var(--u)*2) solid #0d3027}
+.rgs .lit{border-color:#ffc93c;box-shadow:inset 0 0 0 calc(var(--u)*.35) #b87a08,0 0 0 calc(var(--u)*.35) #b87a08,0 0 calc(var(--u)*2.5) #ffd15c}.rgs .new{animation:pop .3s ease-out}
+.dk #q-n,.dk .tl{color:#fff}
+#s-q .bar h2,#s-intro .int h1{color:var(--hdg)}.dk .int p{color:#fff}.dk .int b{color:#ffe9a6}
+/* snowball hit */
+.tm{position:relative}.tm.hit{background:#5b87a8;animation:shk .45s}
+.tm.hit::after{content:"";position:absolute;right:calc(var(--u)*6.6);top:50%;width:calc(var(--u)*5);height:calc(var(--u)*5);margin-top:calc(var(--u)*-2.5);border-radius:46% 54% 60% 40%/52% 44% 56% 48%;background:#fff;box-shadow:calc(var(--u)*3.6) calc(var(--u)*-1.6) 0 calc(var(--u)*-2.3) #fff,calc(var(--u)*-3.4) calc(var(--u)*1.7) 0 calc(var(--u)*-2.2) #fff,calc(var(--u)*-2.8) calc(var(--u)*-2) 0 calc(var(--u)*-2.5) #fff;animation:spl .3s ease-out}
+@keyframes spl{from{transform:scale(.1) translateY(calc(var(--u)*-60))}}
+@keyframes shk{40%{transform:translateX(calc(var(--u)*-.8))}70%{transform:translateX(calc(var(--u)*.8))}}
 /* scores */
 /* the quiz host: cut-outs that stand at the bottom of the TV. .hst belongs to one screen, .hp pops up over any of them */
 .hst,.hp{position:fixed;bottom:0;left:calc(50% - var(--u)*49);height:calc(var(--u)*50);width:auto;pointer-events:none;filter:drop-shadow(0 0 calc(var(--u)*1) rgba(0,0,0,.4))}
@@ -245,7 +268,7 @@ ol{margin:0;padding-left:22px}li{margin-bottom:6px}
 <div class="dock"><div class="in tr" style="margin-bottom:0"><span id="es" style="flex:1" class="note"></span><button class="b go2" id="save" data-a="esave">Save</button></div></div>
 </section>
 
-<script src="rounds.js"></script>
+<script src="rounds.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -274,10 +297,19 @@ const RT={
  emoji:{n:'Emoji clues',pts:1,min:2,rule:'Somebody\u2019s been scribbling in pictures. Shout out what they spell.',val:'1 point each',fmt:'emojis | answer | film, song and so on'},
  sack:{n:'Three clues',pts:3,min:4,rule:'Three clues, and they get easier. One guess per team for each clue.',val:'3 points, then 2, then 1',fmt:'hard clue | medium clue | easy clue | answer'},
  joke:{n:'Cracker jokes',pts:1,min:2,rule:'Finish the cracker joke. The host can also give a point for a better punchline.',val:'1 point each, groans are free',fmt:'joke | punchline'},
- spell:{n:'Spell a word',pts:1,min:2,rule:'The first letters of the answers spell a festive word. Shout the word early for a bonus.',val:'1 point each, 3 for the word',fmt:'question | answer. The first letters make the word'}
+ spell:{n:'Spell a word',pts:1,min:2,rule:'The first letters of the answers spell a festive word. Shout the word early for a bonus.',val:'1 point each, 3 for the word',fmt:'question | answer. The first letters make the word'},
+ act:{n:'Act, hum or draw',pts:2,min:3,rule:'Teams take turns. One of you comes up, looks at the host\u2019s phone, then has a minute to act it, hum it or draw it for your own team.',val:'2 points if your team gets it',fmt:'ACT, HUM or DRAW | what to perform | film, song and so on'},
+ tray:{n:'What\u2019s missing?',pts:2,min:2,rule:'You get 15 seconds to look at everything on the table. Then something gets pinched. Write down what\u2019s gone.',val:'2 points for every team that\u2019s right',fmt:'all the pictures, with commas | the ones that go missing, with commas. Pictures: '+PICS.join(', ')},
+ fight:{n:'Snowball fight',pts:1,min:2,rule:'Quick questions, so shout out. Get one right and you score a point, then throw a snowball at another team. A hit costs them a point.',val:'1 point, and 1 off whoever you hit',fmt:'question | answer'},
+ rings:{n:'Five in 20 seconds',pts:3,min:2,rule:'Teams take turns. You\u2019ll be asked for five of something. Light up all five gold rings before the clock runs out.',val:'3 points for all five, 1 for three or four',fmt:'name five of these | some answers that would do'}
 };
+const PN={pudding:'Christmas pudding',robin:'Robin',cracker:'Cracker',globe:'Snow globe',penguin:'Penguin',stocking:'Stocking',sprout:'Sprout',reindeer:'Reindeer',candle:'Candle',skate:'Ice skate'};
+const pl=s=>String(s).toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
+const ACTS={ACT:['\u{1F3AD}','Act it out','No talking, no noises'],HUM:['\u{1F3B5}','Hum it','No words, just the tune'],DRAW:['\u270F\uFE0F','Draw it','No letters, no numbers']};
+/* each kind of round has its own colours on the TV: background, then headings */
+const TINT={snow:['#a9d3ea','#143f6b'],stuck:['#f3c9a5','#8a2f12'],near:['#c6cdf2','#3a2f86'],tinsel:['#f5dc8c','#7a3a00'],rhyme:['#f3c9a5','#8a2f12'],order:['#a9dccd','#b01f33'],emoji:['#e6c4ea','#6b2380'],sack:['#dcc7a8','#7a2a12'],joke:['#f6bcbc','#97162a'],spell:['#c3e0a0','#1f5a2a'],act:['#f2b7d0','#861a4e'],tray:['#d9b48c','#6b2c10'],fight:['#bfe3f5','#0d4a78'],rings:['#174a3b','#ffd15c']};
 const norm=d=>Array.isArray(d)&&d.length?d.slice(0,12).map(r=>({type:RT[r?.type]?r.type:'emoji',title:String(r?.title??''),text:String(r?.text??'')})):null;
-const parse=r=>r?r.text.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=RT[r.type].min&&p.slice(0,RT[r.type].min).every(Boolean)&&(r.type!=='near'||num(p[1])!=null)&&(r.type!=='snow'||PICS.includes(p[0]))):[];
+const parse=r=>r?r.text.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=RT[r.type].min&&p.slice(0,RT[r.type].min).every(Boolean)&&(r.type!=='near'||num(p[1])!=null)&&(r.type!=='snow'||PICS.includes(p[0]))&&(r.type!=='act'||p[0].toUpperCase() in ACTS)&&(r.type!=='tray'||(pl(p[0]).every(x=>PICS.includes(x))&&pl(p[1]).length&&pl(p[1]).every(x=>pl(p[0]).includes(x))))):[];
 function num(s){const n=parseFloat(String(s??'').replace(/[, ]/g,''));return isFinite(n)?n:null}
 const word=r=>parse(r).map(p=>p[1][0].toUpperCase()).join('');
 const bare=s=>s.replace(/\s*\([^)]*\)\s*$/,''),det=s=>(s.match(/\(([^)]*)\)\s*$/)||[])[1]||'';
@@ -287,7 +319,7 @@ function mix(n,str){const a=[...Array(n).keys()],r=seed(str);for(let k=0;k<9;k++
 function snowOrder(name){const r=seed(name+'snow');for(let i=0;i<9;i++)r();const k=[...Array(49).keys()].map(c=>{const x=c%7,y=Math.floor(c/7);return {c,v:r()+(x>0&&x<6&&y>0&&y<6?0:.42)}});return k.sort((a,b)=>a.v-b.v).map(q=>q.c)}
 const MELT=[7,10,14,19,26,38];
 /* saved rounds that were never edited give way to the ones that replaced them: hash of the old round -> its place in the built-in list */
-const oldR={4083694881:2,2339956395:5,329564392:8,2054842978:10,1397536373:11};
+const oldR={1665618909:4,3381063725:7,3667930389:8,4129097084:10,4083694881:2,2339956395:5,329564392:8,2054842978:10,1397536373:11};
 const swap=d=>d&&d.map(r=>{const s=[r.title||'',r.q||'',r.text||''].join('|');let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h in oldR?clone(DD_DEFAULT[oldR[h]]):r});
 let quiz=swap(norm(LS.get('quiz')))||clone(DD_DEFAULT);
 
@@ -298,12 +330,13 @@ if(!Array.isArray(st.teams)||st.teams.length<2)st=clone(ST0);st.run=false;
 const R=()=>quiz[st.door],QS=()=>parse(R());
 const doorPts=(t,d)=>st.log.filter(x=>x.t===t&&x.d===d).reduce((s,x)=>s+x.p,0)*(st.teams[t].star===d?2:1);
 const total=t=>st.teams[t].adj+quiz.reduce((s,_,d)=>s+doorPts(t,d),0);
-const val=()=>{const r=R();return r.type==='snow'?Math.max(1,5-st.step):r.type==='sack'?Math.max(1,3-st.step):RT[r.type].pts};
+const val=()=>{const r=R();return r.type==='snow'?Math.max(1,5-st.step):r.type==='sack'?Math.max(1,3-st.step):r.type==='rings'?(st.step>4?3:st.step>2?1:0):RT[r.type].pts};
 const winners=d=>{const p=st.teams.map((_,t)=>doorPts(t,d)),m=Math.max(...p);return m>0?p.map((x,t)=>x===m?t:-1).filter(t=>t>=0):[]};
 const has=(t,w)=>st.log.some(x=>x.d===st.door&&x.q===(w?'w':st.qi)&&x.t===t);
+const hitBy=t=>st.log.some(x=>x.d===st.door&&x.q==='h'+st.qi&&x.t===t);
 function closest(){const q=QS()[st.qi];if(!q)return[];const a=num(q[1]),g=st.teams.map((_,t)=>num(st.guess[t])),m=Math.min(...g.filter(x=>x!=null).map(x=>Math.abs(x-a)));return g.map((x,t)=>x!=null&&Math.abs(x-a)===m?t:-1).filter(t=>t>=0)}
 function pub(){
- const o={v:'dd1',mode:st.mode,fx:st.fx,timer:st.timer,teams:st.teams.map((t,i)=>({name:t.name,s:total(i),star:st.door!=null&&t.star===st.door,won:(st.mode==='q')&&(has(i)||has(i,1)&&st.shown)})),
+ const o={v:'dd1',mode:st.mode,fx:st.fx,timer:st.timer,teams:st.teams.map((t,i)=>({name:t.name,s:total(i),star:st.door!=null&&t.star===st.door,won:(st.mode==='q')&&(has(i)||has(i,1)&&st.shown),hit:st.mode==='q'&&hitBy(i)})),
   doors:quiz.map((r,d)=>st.opened.includes(d)&&d!==st.door?{t:r.title,w:winners(d).map(t=>st.teams[t].name).join(' & ')}:null)};
  const r=R();if(!r)return o;
  o.r={d:st.door,title:r.title,rule:RT[r.type].rule,val:RT[r.type].val,type:r.type};
@@ -316,7 +349,10 @@ function pub(){
   else if(r.type==='order'){const it=q.slice(1),m=mix(it.length,q[0]);k.q=q[0];k.o=s?it.map((x,i)=>({l:'ABCDEFGH'[m.indexOf(i)],t:bare(x),d:det(x)})):m.map((x,i)=>({l:'ABCDEFGH'[i],t:bare(it[x])}))}
   else if(r.type==='emoji')Object.assign(k,{e:q[0],h:q[2]||'',a:s?q[1]:null});
   else if(r.type==='sack')Object.assign(k,{c:[0,1,2].map(i=>s||i<=st.step?q[i]:null),a:s?q[3]:null});
-  else if(r.type==='joke')Object.assign(k,{q:q[0],a:s?q[1]:null});
+  else if(r.type==='joke'||r.type==='fight')Object.assign(k,{q:q[0],a:s?q[1]:null});
+  else if(r.type==='act')Object.assign(k,{m:q[0].toUpperCase(),h:q[2],a:s?q[1]:null});
+  else if(r.type==='rings')Object.assign(k,{q:st.go||s?q[0]:null,a:s?q[1]:null,p:3});
+  else if(r.type==='tray'){const all=pl(q[0]),g=pl(q[1]),o=mix(all.length,q[0]).map(i=>all[i]),left=o.filter(x=>!g.includes(x));k.g=g.length;k.t=s?o:st.step===1?o:st.step>1?mix(left.length,q[1]).map(i=>left[i]):null;if(s)k.a=g}
   else if(r.type==='spell')Object.assign(k,{q:q[0],a:s?q[1]:null,w:l.map((x,i)=>i<st.qi||(i===st.qi&&s)?x[1][0].toUpperCase():'')});
   o.q=k}
  return o;
@@ -475,8 +511,9 @@ function renderBoard(){
  const m=s.mode==='q'&&s.q?'q':s.mode==='intro'&&s.r?'intro':['doors','scores','win'].includes(s.mode)?s.mode:'title';
  document.querySelectorAll('#v-board .scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+m));
  $('v-board').classList.toggle('hse',['title','doors','win'].includes(m));
+ {const t=(m==='q'||m==='intro')&&TINT[s.r.type];$('v-board').style.setProperty('--mint',t?t[0]:'');$('v-board').style.setProperty('--hdg',t?t[1]:'');$('v-board').classList.toggle('dk',(m==='q'||m==='intro')&&s.r.type==='rings')}
  const rank=s.teams.slice().sort((a,b)=>b.s-a.s);
- $('tms').innerHTML=['title','scores','win'].includes(m)?'':s.teams.map(t=>`<div class="tm ${t.won?'won':''}"><span>${esc(t.name)}</span>${t.star?'<em>x2</em>':''}<b class="lil">${esc(t.s)}</b></div>`).join('');
+ $('tms').innerHTML=['title','scores','win'].includes(m)?'':s.teams.map(t=>`<div class="tm ${t.won?'won':''} ${t.hit?'hit':''}"><span>${esc(t.name)}</span>${t.star?'<em>x2</em>':''}<b class="lil">${esc(t.s)}</b></div>`).join('');
  if(m==='doors')$('drs').innerHTML=s.doors.map((d,i)=>d?`<div class="dr op"><div>${esc(d.t)}${d.w?`<b>${esc(d.w)}</b>`:''}</div></div>`:`<div class="dr" style="background-image:url(art/door${dk(i)+1}.webp)"><b class="no">${i+1}</b></div>`).join('');
  if(m==='intro'){const d=+s.r.d;$('i-d').innerHTML=`<b class="no">${d+1}</b>`;$('i-d').style.backgroundImage=`url(art/leaf${dk(d)+1}.jpg)`;$('i-d').style.backgroundColor=COL[dk(d)];$('i-t').textContent=s.r.title;$('i-r').textContent=s.r.rule;$('i-p').textContent=s.r.val}
  if(m==='scores')$('rows').innerHTML=rank.map(t=>`<div><span>${esc(t.name)}</span><b class="lil">${esc(t.s)}</b></div>`).join('');
@@ -495,6 +532,11 @@ function renderQ(r,q){
   e.querySelectorAll('.pic i').forEach(b=>b.classList.toggle('off',+b.dataset.r<gone));
   $('sv').innerHTML=q.a!=null?`<span style="display:block;font-size:.38em;line-height:1.1">${esc(q.a)}</span>`:`${esc(q.p)}<small>${q.p===1?'point':'points'}</small>`;return}
  picKey='';
+ if(r.type==='tray'){
+  const g=q.a||[];h=q.t?`<div class="tray n${q.t.length>8?10:q.t.length>6?8:6}">${q.t.map(p=>`<div class="${q.a?(g.includes(p)?'gone':'dim'):''}">${picArt(p)}${g.includes(p)?`<b>${esc(PN[p])}</b>`:''}</div>`).join('')}</div><p class="tl">${q.a?'':q.step===1?'Remember everything you can see':`${['','One thing has','Two things have','Three things have','Four things have'][q.g]||q.g+' things have'} gone. What\u2019s missing?`}</p>`:`<div class="cd" style="min-height:calc(var(--u)*20);font-size:calc(var(--u)*5)">Pens down, eyes up</div>`;
+  e.innerHTML=h;return}
+ if(r.type==='act'){const m=ACTS[q.m]||ACTS.ACT;e.innerHTML=`<div class="cd actc"><i>${m[0]}</i><div><b class="lil">${m[1]}</b><span>${esc(q.h)}</span><small>${m[2]}</small></div></div>`+ans(q.a);return}
+ if(r.type==='rings'){const n=Math.max(0,Math.min(5,q.step|0));e.innerHTML=`<div class="cd" style="min-height:calc(var(--u)*12);font-size:calc(var(--u)*4.4)">${q.q==null?'Whose turn is it?':esc(q.q)}</div><div class="rgs">${[0,1,2,3,4].map(i=>`<i class="${i<n?'lit':''} ${i===n-1?'new':''}"></i>`).join('')}</div>${q.a!=null?`<p class="tl">You could have had: ${esc(q.a)}</p>`:'<p class="tl"></p>'}`;return}
  if(q.c&&r.type!=='sack')h=`<div class="two">${q.c.map(c=>`<div class="cd">${esc(c)}</div>`).join('')}</div>`+ans(q.a,q.x);
  else if(r.type==='near'){h=`<div class="cd">${esc(q.q)}</div>`;
   if(q.a!=null&&q.g.length){const t=parseFloat(String(q.a).replace(/[, ]/g,'')),vs=[t,...q.g.map(g=>g.v)],lo=Math.min(...vs),sp=Math.max(...vs)-lo||1,x=v=>((v-lo)/sp*100).toFixed(1);
@@ -538,7 +580,7 @@ function hDoors(){return `<div class="box"><h2>Which door?</h2><p class="note">O
  <div class="box"><h2>Scores</h2>${st.teams.map((_,i)=>i).sort((a,b)=>total(b)-total(a)).map(i=>`<div class="st"><span>${N(i)}</span><b>${total(i)}</b></div>`).join('')}</div>`}
 function hRound(){
  const r=R(),l=QS(),t=RT[r.type],q=l[st.qi];
- if(st.mode!=='q'||!q){const back=st.log.some(x=>x.d===st.door);return `<div class="box"><h2>Door ${st.door+1}: ${esc(r.title)}</h2><p>${esc(t.rule)}</p><p class="note">${esc(t.val)}. ${l.length} question${l.length===1?'':'s'}.</p>${l.length?`<button class="b go2 w" data-a="first">${back?'Back to the questions':'First question'}</button>`:'<p class="warn">There are no questions behind this door that can be read. Check it in Rounds.</p>'}<div class="r"><button class="b pl" data-a="shut">Back to the doors</button></div></div>
+ if(st.mode!=='q'||!q){const back=st.log.some(x=>x.d===st.door);return `<div class="box"><h2>Door ${st.door+1}: ${esc(r.title)}</h2><p>${esc(t.rule)}</p><p class="note">${esc(t.val)}. ${l.length} question${l.length===1?'':'s'}.${['act','rings'].includes(r.type)?' Stop when every team has had the same number of goes.':''}</p>${l.length?`<button class="b go2 w" data-a="first">${back?'Back to the questions':'First question'}</button>`:'<p class="warn">There are no questions behind this door that can be read. Check it in Rounds.</p>'}<div class="r"><button class="b pl" data-a="shut">Back to the doors</button></div></div>
  <div class="box"><h2>Play a gold star</h2><p class="note">Each team has one for the whole game. It doubles their points behind this door. Play it before the first question.</p><div class="tc">${st.teams.map((x,i)=>`<button class="${x.star===st.door?'on':''}" data-a="star" data-v="${i}" ${back||(x.star!=null&&x.star!==st.door)?'disabled style="opacity:.45"':''}>${N(i)}<br><span class="note">${x.star===st.door?'Doubling':x.star!=null?'Used':'Has a star'}</span></button>`).join('')}</div></div>`}
  let a='',x='',ask='';
  if(r.type==='snow'){ask='What\u2019s in the picture?';a=q[1];x=`<div class="r"><button class="b go2" data-a="melt" ${st.shown||st.step>=5?'disabled':''}>${st.run?'Stop the snow':st.step?'Carry on melting':'Start melting'}</button><button class="b pl" data-a="step" ${st.shown||st.step>=5?'disabled':''}>Melt a bit more</button></div><p class="note" style="margin:8px 0 0">Worth ${val()} now. Once it\u2019s melting, it drops a point every 6 seconds.</p>`}
@@ -548,16 +590,21 @@ function hRound(){
  else if(r.type==='order'){const m=mix(q.length-1,q[0]);ask=q[0];a=q.slice(1).map((_,i)=>'ABCDEFGH'[m.indexOf(i)]).join(' ')+' ('+q.slice(1).map(bare).join(', ')+')'}
  else if(r.type==='emoji'){ask=q[0]+(q[2]?' '+q[2]:'');a=q[1]}
  else if(r.type==='sack'){ask=q.slice(0,3).map((c,i)=>(i+1)+'. '+c).join('\n');a=q[3];x=`<div class="r"><button class="b" data-a="step" ${st.step>=2||st.shown?'disabled':''}>${st.step>=2?'All clues shown':'Show clue '+(st.step+2)}</button></div>`}
+ else if(r.type==='act'){ask=(ACTS[q[0].toUpperCase()]||ACTS.ACT)[1]+': '+q[1];a=q[1]+' ('+q[2]+')';x=`<div class="r"><button class="b go2" data-a="tm" data-v="60">Start the minute</button></div><p class="note" style="margin:8px 0 0">Show this screen to whoever\u2019s performing. If their team doesn\u2019t get it in time, let the others have a guess.</p>`}
+ else if(r.type==='rings'){ask=q[0];a=q[1];x=`<div class="r"><button class="b go2" data-a="rgo" ${st.shown?'disabled':''}>${st.go?'Start the 20 seconds again':'Show it and start 20 seconds'}</button></div><button class="b w" data-a="ring" style="min-height:84px;font-size:22px;margin-top:8px" ${!st.go||st.step>4||st.shown?'disabled':''}>Light a ring (${st.step} of 5)</button><div class="r"><button class="b pl" data-a="unring" ${st.step&&!st.shown?'':'disabled'}>Take one off</button></div>`}
+ else if(r.type==='tray'){const g=pl(q[1]);ask=st.step<1?'Get everyone looking at the TV, then start.':st.step<2?'They\u2019re looking now\u2026':'What\u2019s missing? Teams write it down.';a=g.map(p=>PN[p]).join(', ');x=`<div class="r"><button class="b ${st.step?'pl':'go2'}" data-a="peek" ${st.shown?'disabled':''}>${st.step?'Let them look again':'Show the table for 15 seconds'}</button><button class="b ${st.step===1?'go2':'pl'}" data-a="pinch" ${st.step!==1||st.shown?'disabled':''}>Pinch ${g.length>1?g.length+' things':'it'} now</button></div>`}
  else{ask=q[0];a=q[1]}
- const multi=['tinsel','order'].includes(r.type),last=st.qi>=l.length-1;
- return `<div class="box"><p class="note" style="margin:0">Door ${st.door+1}: ${esc(r.title)}, question ${st.qi+1} of ${l.length}</p><p class="qq" style="white-space:pre-line;margin:6px 0 10px">${esc(ask)}</p><p class="ansr">Answer: <b>${esc(a)}</b></p><button class="b ${st.shown?'pl':'go2'} w" data-a="show">${st.shown?'Hide the answer':'Show the answer on TV'}</button>${x}</div>
- <div class="box"><h2>${r.type==='near'?'Points':multi?'Who got it right?':'Who got it?'}</h2>${r.type==='near'?'<p class="note">The nearest team gets 2 automatically when you show the answer. Tap to change it.</p>':''}<div class="tc">${st.teams.map((_,i)=>{const e=st.log.find(k=>k.d===st.door&&k.q===st.qi&&k.t===i);return `<button class="${e?'on':''}" data-a="pt" data-v="${i}">${N(i)}<br><b>${e?'+'+e.p*(st.teams[i].star===st.door?2:1):'+'+val()*(st.teams[i].star===st.door?2:1)+'?'}</b></button>`}).join('')}</div>
+ const multi=['tinsel','order','tray'].includes(r.type),vv=val(),own=['act','rings','tray'].includes(r.type),last=st.qi>=l.length-1;
+ return `<div class="box"><p class="note" style="margin:0">Door ${st.door+1}: ${esc(r.title)}, question ${st.qi+1} of ${l.length}</p><p class="qq" style="white-space:pre-line;margin:6px 0 10px">${esc(ask)}</p><p class="ansr">Answer: <b>${esc(a)}</b></p>${own?x+'<div style="height:8px"></div>':''}<button class="b ${st.shown||own?'pl':'go2'} w" data-a="show">${st.shown?'Hide the answer':'Show the answer on TV'}</button>${own?'':x}</div>
+ <div class="box"><h2>${r.type==='near'?'Points':multi?'Who got it right?':'Who got it?'}</h2>${r.type==='near'?'<p class="note">The nearest team gets 2 automatically when you show the answer. Tap to change it.</p>':''}<div class="tc">${st.teams.map((_,i)=>{const e=st.log.find(k=>k.d===st.door&&k.q===st.qi&&k.t===i);return `<button class="${e?'on':''}" data-a="pt" data-v="${i}" ${!e&&!vv?'disabled style="opacity:.45"':''}>${N(i)}<br><b>${e?'+'+e.p*(st.teams[i].star===st.door?2:1):'+'+val()*(st.teams[i].star===st.door?2:1)+'?'}</b></button>`}).join('')}</div>
+ ${r.type==='rings'&&!vv?'<p class="note" style="margin:8px 0 0">Three rings or more scores.</p>':''}
+ ${r.type==='fight'&&st.log.some(k=>k.d===st.door&&k.q===st.qi)?`<h2 style="margin-top:14px">Who gets the snowball?</h2><div class="tc">${st.teams.map((_,i)=>has(i)?'':`<button class="${hitBy(i)?'on':''}" data-a="hit" data-v="${i}">${N(i)}<br><b>\u2212${st.teams[i].star===st.door?2:1}</b></button>`).join('')}</div>`:''}
  ${r.type==='spell'?`<h2 style="margin-top:14px">Got the whole word? It\u2019s ${esc(word(r))}</h2><div class="tc">${st.teams.map((_,i)=>`<button class="${has(i,1)?'on':''}" data-a="wd" data-v="${i}">${N(i)}<br><b>+${3*(st.teams[i].star===st.door?2:1)}</b></button>`).join('')}</div>`:''}</div>
  <div class="box"><div class="r" style="margin:0"><button class="b pl" data-a="prev" ${st.qi?'':'disabled'}>Previous</button>${last?`<button class="b go2" data-a="shut">Finish this door</button>`:`<button class="b go2" data-a="next">Next question</button>`}</div><div class="r"><button class="b pl" data-a="tm" data-v="30">30 s timer</button><button class="b pl" data-a="tm" data-v="0">Stop timer</button>${last?'':'<button class="b pl" data-a="shut" data-c="1">Leave this door</button>'}</div></div>`;
 }
 function hTeams(){return linkBox(1)+`<div class="box"><h2>Teams</h2>${st.teams.map((t,i)=>`<div class="tr"><input id="tn${i}" data-tn="${i}" value="${esc(t.name)}" aria-label="Team ${i+1} name"><button class="b pl" data-a="deltm" data-v="${i}" data-c="1" ${st.teams.length<3?'disabled':''} aria-label="Remove team ${i+1}">✕</button></div><div class="r" style="margin:0 0 14px"><button class="b pl" data-a="adj" data-v="${i}" data-n="-1">−1</button><span style="text-align:center;align-self:center">${total(i)} point${total(i)===1?'':'s'}</span><button class="b pl" data-a="adj" data-v="${i}" data-n="1">+1</button></div>`).join('')}<button class="b w" data-a="addtm" ${st.teams.length>5?'disabled':''}>Add a team</button></div>
  <div class="box"><h2>How to play</h2><ol><li>Teams take turns to pick a door by number. You tap it, and the TV opens it.</li><li>Every team plays every round. Shout-out rounds go to the first right answer. Written rounds score every team that gets it right.</li><li>Each team has one gold star to double a round.</li><li>Twelve doors is a long evening. Six makes a good game, so agree how many before you start.</li></ol></div><div class="box"><button class="b red w" data-a="reset" data-c="1">New game</button></div>`+scrBox()}
-function fresh(){stopMelt();st.step=0;st.shown=false;st.guess={};st.timer=null;if(R()&&st.log.some(x=>x.d===st.door&&x.q===st.qi)){st.shown=true}}
+function fresh(){stopMelt();st.step=0;st.go=false;st.shown=false;st.guess={};st.timer=null;if(R()&&st.log.some(x=>x.d===st.door&&x.q===st.qi)){st.shown=true}}
 function toggle(t,q,p){const i=st.log.findIndex(x=>x.d===st.door&&x.q===q&&x.t===t);if(i>=0){st.log.splice(i,1);return false}st.log.push({d:st.door,q,t,p});return true}
 function act(a,d){
  const v=+d.v;
@@ -571,7 +618,13 @@ function act(a,d){
  case 'shut':stopMelt();st.door=null;st.timer=null;st.mode='doors';commit('next');scrollTo(0,0);return;
  case 'star':st.teams[v].star=st.teams[v].star===st.door?null:st.door;return commit(st.teams[v].star!=null?'star':null);
  case 'show':stopMelt();st.shown=!st.shown;st.timer=null;if(R().type==='near'){if(st.shown){if(!st.log.some(x=>x.d===st.door&&x.q===st.qi))closest().forEach(t=>toggle(t,st.qi,2))}else st.log=st.log.filter(x=>!(x.d===st.door&&x.q===st.qi))}return commit(st.shown?'show':null);
- case 'pt':{const p=val();stopMelt();const on=toggle(v,st.qi,p);if(on&&!st.shown&&!['tinsel','order','near'].includes(R().type))st.shown=true;return commit(on?'point':null)}
+ case 'pt':{const p=val();stopMelt();const on=toggle(v,st.qi,p);if(on&&!st.shown&&!['tinsel','order','near','tray'].includes(R().type)){st.shown=true;st.timer=null}if(!on)st.log=st.log.filter(x=>!(x.d===st.door&&x.q==='h'+st.qi));return commit(on?'point':null)}
+ case 'hit':{const on=hitBy(v),k='h'+st.qi;st.log=st.log.filter(x=>!(x.d===st.door&&x.q===k));if(!on)st.log.push({d:st.door,q:k,t:v,p:-1});return commit(on?null:'snow')}
+ case 'peek':stopMelt();st.step=1;st.timer={id:uid(),s:15};melt=setTimeout(()=>{if(st.step===1&&!st.shown&&R()&&R().type==='tray')act('pinch',{})},15000);return commit('next');
+ case 'pinch':stopMelt();st.step=2;st.timer=null;return commit('snow');
+ case 'rgo':st.go=true;st.step=0;st.timer={id:uid(),s:20};return commit('next');
+ case 'ring':st.step=Math.min(5,st.step+1);if(st.step>4)st.timer=null;return commit(st.step>4?'star':'point');
+ case 'unring':st.step=Math.max(0,st.step-1);return commit();
  case 'wd':{const on=toggle(v,'w',3);return commit(on?'star':null)}
  case 'melt':if(st.run){stopMelt();return commit()}st.run=true;melt=setInterval(()=>{if(st.step>=5||st.shown){stopMelt();commit();return}st.step++;if(st.step>=5)stopMelt();commit('snow')},6000);return commit('next');
  case 'step':st.step++;return commit(R().type==='snow'?'snow':'clue');
