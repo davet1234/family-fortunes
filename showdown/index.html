@@ -173,7 +173,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <div class="timer" id="b-timer"></div>
 <div class="xo" id="b-x"></div>
 <div class="rc h" id="b-rc"><img class="hst" data-h="card" alt="" id="rc-card"><img class="hst" data-h="point" alt="" id="rc-point"><img class="hst" data-h="podium" alt="" id="rc-podium"><img class="hst" data-h="cheer" alt="" id="rc-cheer" style="display:none"><img class="hst" data-h="aenv" alt="" id="rc-env" style="display:none"><img class="hst" data-h="sorry" alt="" id="rc-sorry" style="display:none"><b id="rc-t"></b><span id="rc-s" style="text-align:center"></span></div>
-<img class="hp" id="hp-sorry" data-h="sorry" alt=""><img class="hp" id="hp-watch" data-h="atime" alt="">
+<img class="hp" id="hp-sorry" data-h="sorry" alt=""><img class="hp" id="hp-wince" data-h="awince" alt=""><img class="hp" id="hp-watch" data-h="atime" alt="">
 <div class="lag" id="b-lag">Lost the host's phone – reconnecting…</div>
 <div class="bstart" id="b-start"><button id="b-go">Press OK to start</button><p>This turns on the sound and full screen</p></div>
 </section>
@@ -381,7 +381,7 @@ function card(t,s,h='card',ms=3200){
  o.classList.remove('on');void o.offsetWidth;o.classList.add('on');
  clearTimeout(card.t);card.t=setTimeout(()=>o.classList.remove('on'),ms);
 }
-function showX(n){popHost('sorry',1650);const o=$('b-x');o.innerHTML='<i>X</i>'.repeat(Math.max(1,Math.min(3,n)));o.classList.add('on');clearTimeout(showX.t);showX.t=setTimeout(()=>o.classList.remove('on'),1600)}
+function showX(n){popHost(n>2?'sorry':'wince',1650);const o=$('b-x');o.innerHTML='<i>X</i>'.repeat(Math.max(1,Math.min(3,n)));o.classList.add('on');clearTimeout(showX.t);showX.t=setTimeout(()=>o.classList.remove('on'),1600)}
 function startTimer(secs){stopTimer();let left=secs;const el=$('b-timer');el.textContent=left;el.classList.add('on');tInt=setInterval(()=>{left--;el.textContent=Math.max(0,left);if(left<=0){clearInterval(tInt);tInt=null;S.timeup();popHost('watch',3200);setTimeout(()=>{if(!tInt)el.classList.remove('on')},3000)}},1000)}
 function stopTimer(){if(tInt)clearInterval(tInt);tInt=null;$('b-timer').classList.remove('on')}
 function showScr(id){document.querySelectorAll('#v-board .scr').forEach(e=>e.classList.toggle('on',e.id==='b-'+id))}

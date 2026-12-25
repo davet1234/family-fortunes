@@ -122,6 +122,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 #s-title{padding-left:calc(var(--u)*25)}#s-title .hst{height:calc(var(--u)*47)}
 #s-intro .mid:not(.mu){left:calc(var(--u)*35)}#s-intro .mid:not(.mu) h1{font-size:calc(var(--u)*7.2)}#s-intro .hst{display:none}#s-intro:not(.w) .mid:not(.mu)~.hc,#s-intro.w .hw{display:block}
 #s-intro.w .troph{height:calc(var(--u)*20)}#s-intro.w .mid:not(.mu) h1{font-size:calc(var(--u)*7.2*var(--k,1));max-width:100%}#s-intro.w .mid:not(.mu){left:calc(var(--u)*34);right:calc(var(--u)*28)}
+#s-intro .hj{left:calc(50% - var(--u)*50);height:calc(var(--u)*52)}#s-intro.jm .hc{display:none!important}#s-intro.jm:not(.w) .hj{display:block}#s-intro.jm .mid:not(.mu){left:calc(var(--u)*37)}#s-intro.jm:not(.w) .mid:not(.mu){bottom:calc(var(--u)*2)}#s-intro.jm:not(.w) .mid h1{font-size:calc(var(--u)*5.8)!important}#s-intro.jm:not(.w) p{font-size:calc(var(--u)*2.75)}
 .byh{position:absolute;left:calc(var(--u)*35);right:0;top:calc(var(--u)*8);bottom:0;display:grid;align-content:center;gap:calc(var(--u)*2)}
 .chk{position:absolute;inset:calc(var(--u)*1) calc(var(--u)*3);background:#26302c;border:calc(var(--u)*1.4) solid #7a4b26;border-radius:calc(var(--u)*1);padding:calc(var(--u)*1.6) calc(var(--u)*3);display:flex;flex-direction:column}
 .chk h2{margin:0 0 .2em;text-align:center;font-size:calc(var(--u)*4.8);line-height:1.1}
@@ -139,7 +140,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <div class="wal t" id="wal"></div>
 <div class="stg">
 <div class="scr on" id="s-title"><div class="sgn"><img src="art/reindeer.jpg" alt=""><h1><img src="art/logo.webp" alt="The Reindeer’s Rest"></h1></div><img class="hst" data-h="stool" alt=""><p class="msg" id="t-msg"></p></div>
-<div class="scr" id="s-intro"><div class="mid" id="i-m"></div><img class="hst hc" data-h="card" alt=""><img class="hst hw" data-h="cheer" alt=""><img class="hst hw atr" data-h="atrophy" alt=""></div>
+<div class="scr" id="s-intro"><div class="mid" id="i-m"></div><img class="hst hc" data-h="card" alt=""><img class="hst hj" data-h="ajuke" alt=""><img class="hst hw" data-h="cheer" alt=""><img class="hst hw atr" data-h="atrophy" alt=""></div>
 <div class="scr" id="s-q"><div class="hdr"><b class="slab" id="q-t"></b><span id="q-n"></span></div><div id="q-m"></div></div>
 <div class="scr" id="s-score"><div class="chk" id="chk"></div></div>
 </div>
@@ -487,7 +488,7 @@ function runPins(u,lead=.25){const d=document.querySelectorAll('.pins i');if(!d.
 /* painted signs in art/; the drawn version steps in if one fails to load */
 const drawn=window.rrDrawn=p=>`<svg aria-hidden="true"><use href="#s-${p}"/></svg>`;
 const picArt=p=>{p=PIC.includes(p)?p:'ships';return `<img src="art/${p}.jpg" alt="" data-p="${p}" onerror="this.outerHTML=rrDrawn(this.dataset.p)">`};
-let picsIn=null;const loadPics=()=>{if(!picsIn)picsIn=[...['apalm','aenv'].map(p=>{const i=new Image();i.src=`../host/${p}.webp`;return i}),...PIC,'pub','reindeer','jukebox','trophy','logo'].map(p=>{const i=new Image();i.src=`art/${p}.${p==='trophy'||p==='logo'?'webp':'jpg'}`;return i})};
+let picsIn=null;const loadPics=()=>{if(!picsIn)picsIn=[...PIC,'pub','reindeer','jukebox','trophy','logo'].map(p=>{const i=new Image();i.src=`art/${p}.${p==='trophy'||p==='logo'?'webp':'jpg'}`;return i}).concat(['apalm','aenv'].map(p=>{const i=new Image();i.src=`../host/${p}.webp`;return i}))};
 const juk=n=>`<div class="juk"><img src="art/jukebox.jpg" alt="">${n?`<div class="mat slab">${n}</div>`:''}</div>`;
 const sign=p=>`<div class="sgn"><div class="in-s">${picArt(p)}</div></div>`;
 /* shrink things until they fit, so eight players work as well as two teams */
@@ -503,9 +504,9 @@ function drawBoard(){
  const s=bs;if(!s)return;
  const scr=s.mode==='round'?(s.k==='intro'?'intro':s.k==='score'?'score':'q'):s.mode==='tie'&&s.q?'q':s.mode==='win'?'intro':'title';
  document.querySelectorAll('#v-board .scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+scr));
- $('wal').className='wal'+(scr==='title'?' t':scr==='intro'?' i':'');$('i-m').classList.toggle('mu',scr==='intro'&&!!s.mu);$('s-intro').classList.toggle('w',s.mode==='win');
+ $('wal').className='wal'+(scr==='title'?' t':scr==='intro'?' i':'');$('s-intro').classList.toggle('jm',s.mode!=='win'&&!!s.mu);$('s-intro').classList.toggle('w',s.mode==='win');
  if(s.mode==='win'){$('i-m').innerHTML=`<div class="n">Quiz champions</div><h1 class="slab">${esc(joinN(s.win||[]))}</h1>`;return}
- if(scr==='intro'){$('i-m').innerHTML=`${s.mu?juk('')+'<div>':''}<div class="n">Round ${esc(s.rn)} of ${esc(s.rt)}</div><h1 class="slab">${esc(s.title)}</h1><p>${esc(s.intro)}</p><div class="jk">${s.jk&&s.jk.length?'Joker played: '+esc(s.jk.join(', ')):''}</div>${s.mu?'</div>':''}`;return}
+ if(scr==='intro'){$('i-m').innerHTML=`<div class="n">Round ${esc(s.rn)} of ${esc(s.rt)}</div><h1 class="slab">${esc(s.title)}</h1><p>${esc(s.intro)}</p><div class="jk">${s.jk&&s.jk.length?'Joker played: '+esc(s.jk.join(', ')):''}</div>`;return}
  if(scr==='score'){const t=s.tab;$('chk').innerHTML=`<h2 class="slab">Scores after round ${esc(s.rn)}</h2><table><tr><th></th>${t.n.map(n=>`<th>R${esc(n)}</th>`).join('')}<th>Total</th></tr>${t.rows.map(r=>`<tr><td>${esc(r.name)}</td>${r.c.map(c=>`<td class="${c.j?'j':''}">${c.v==null?'\u2013':esc(c.j?c.v*2:c.v)}${c.j?'*':''}</td>`).join('')}<td class="slab">${esc(r.s)}</td></tr>`).join('')}</table>${t.rows.some(r=>r.c.some(c=>c.j))?'<div style="text-align:center;font-size:calc(var(--u)*2);color:#f3cf6b">* Joker: double points</div>':''}`;return}
  if(scr!=='q')return;
  $('q-t').textContent=s.mode==='tie'?'Tie-breaker':s.title;const q=s.q;

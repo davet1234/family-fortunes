@@ -184,6 +184,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hst{animation:hin .8s cubic-bezier(.2,1.2,.4,1) both}
 .hp{left:auto;right:calc(50% - var(--u)*49.5);height:calc(var(--u)*37);z-index:6;transform:translateY(110%);visibility:hidden}
 .hp.on{visibility:visible;animation:hup var(--t,2.6s) ease both}
+#hp-snow{z-index:auto;height:calc(var(--u)*36);bottom:calc(50% - var(--u)*19.6);right:auto;left:calc(50% - var(--u)*46)}
+#hp-sack{right:auto;left:0;height:calc(var(--u)*27);transform:none}#hp-sack.on{animation:tip var(--t,5s) linear both}
+@keyframes tip{0%{transform:translateX(102vw)}10%{transform:translateX(88vw) rotate(2deg) translateY(-3%)}20%{transform:translateX(75vw)}30%{transform:translateX(61vw) rotate(2deg) translateY(-3%)}40%,52%{transform:translateX(48vw)}62%{transform:translateX(34vw) rotate(2deg) translateY(-3%)}72%{transform:translateX(20vw)}84%{transform:translateX(2vw) rotate(2deg) translateY(-3%)}100%{transform:translateX(-22vw)}}
 #hp-throw{z-index:auto;height:calc(var(--u)*36);bottom:calc(50% - var(--u)*19.6);right:calc(50% - var(--u)*47)}
 .hst.atr{left:auto;right:calc(50% - var(--u)*48);height:calc(var(--u)*39);animation-name:hir}
 @keyframes hir{from{transform:translateX(60%);opacity:0}to{transform:none;opacity:1}}
@@ -217,8 +220,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 <div class="scr" id="s-scores"><img class="hst" data-h="apalm" alt=""><h2 class="hd">Scores so far</h2><div class="rows" id="rows"></div></div>
 <div class="scr" id="s-win"><div class="hbg"></div><h2 class="rh" style="font-size:calc(var(--u)*3.4)">Champions</h2><img class="hst" data-h="cheer" alt=""><img class="hst atr" data-h="atrophy" alt=""><h1 id="w-n"></h1></div>
 </div>
-<img class="hp" id="hp-throw" data-h="throw" alt=""><div class="stg" style="pointer-events:none"><div style="position:relative;width:calc(var(--u)*96);height:calc(var(--u)*53)"><div class="tms" id="tms"></div></div></div>
-<div class="clk" id="clk"></div><div class="lag" id="lag"></div><img class="hp" id="hp-watch" data-h="atime" alt="">
+<img class="hp" id="hp-snow" data-h="asnow" alt=""><img class="hp" id="hp-throw" data-h="throw" alt=""><div class="stg" style="pointer-events:none"><div style="position:relative;width:calc(var(--u)*96);height:calc(var(--u)*53)"><div class="tms" id="tms"></div></div></div>
+<div class="clk" id="clk"></div><div class="lag" id="lag"></div><img class="hp" id="hp-watch" data-h="atime" alt=""><img class="hp" id="hp-sack" data-h="asack" alt="">
 <div class="go" id="go"><button id="go-b">Press OK to start</button><p>This turns on the sound and full screen</p></div>
 </section>
 
@@ -516,7 +519,7 @@ function onState(m){
  lastRx=Date.now();
  if(!got){got=true;lastFx=s.fx?.id;lastT=s.timer?.id;setConn()}
  else{
-  if(s.fx&&s.fx.id!==lastFx){lastFx=s.fx.id;if(['door','next','snow','clue','show','point','star','win'].includes(s.fx.t))S[s.fx.t]();if(s.fx.t==='hit'){S.snow();popHost('throw',2600)}if(s.fx.t==='door'){const e=$('s-intro');e.classList.remove('play');void e.offsetWidth;e.classList.add('play')}}
+  if(s.fx&&s.fx.id!==lastFx){lastFx=s.fx.id;if(['door','next','snow','clue','show','point','star','win'].includes(s.fx.t))S[s.fx.t]();if(s.fx.t==='hit'){S.snow();popHost('throw',2600);clearTimeout(popHost.s);popHost.s=setTimeout(()=>popHost('snow',2500),650)}if(s.fx.t==='snow'&&s.r?.type==='tray')popHost('sack',5200);if(s.fx.t==='door'){const e=$('s-intro');e.classList.remove('play');void e.offsetWidth;e.classList.add('play')}}
   if(s.timer?.id!==lastT){lastT=s.timer?.id;s.timer?startClk(Math.min(300,+s.timer.s||30)):stopClk()}
  }
  const same=bs&&JSON.stringify(bs)===JSON.stringify(s);bs=s;if(!same)renderBoard();

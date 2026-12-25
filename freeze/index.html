@@ -169,7 +169,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </div>
 <div class="clk" id="clk"></div>
 <div class="zero-o" id="zero"><svg viewBox="-50 -50 100 100" style="left:6%;top:8%"><use href="#flake"/></svg><svg viewBox="-50 -50 100 100" style="right:7%;bottom:9%"><use href="#flake"/></svg><img class="hst" data-h="cheer" alt=""><b>Absolute zero!</b></div>
-<div class="lag" id="lag"></div><img class="hp" id="hp-sorry" data-h="sorry" alt=""><img class="hp" id="hp-watch" data-h="atime" alt="">
+<div class="lag" id="lag"></div><img class="hp" id="hp-sorry" data-h="awince" alt=""><img class="hp" id="hp-cold" data-h="acold" alt=""><img class="hp" id="hp-watch" data-h="atime" alt="">
 <div class="go" id="go"><button id="go-b">Press OK to start</button><p>This turns on the sound and full screen</p></div>
 </section>
 
@@ -452,7 +452,7 @@ function drop(a,id){
  const end=()=>{held=null;renderBoard();
   if(!a.ok){$('thm').classList.add('shake');S.wrong();popHost('sorry',2600)}
   else if(a.n===0){S.zero();$('zero').classList.add('on');if(bs.sec==='final')setTimeout(()=>{if(run===id)S.win()},1700);zT=setTimeout(hideZero,4500)}
-  else S.stop(a.n)};
+  else{S.stop(a.n);if(a.n<=10)popHost('cold',3000)}};
  if(!a.ok){setTimeout(()=>{if(run===id)end()},1100);return}
  const step=()=>{if(run!==id)return;if(v<=a.n)return end();v--;temp(v);S.tick(v);setTimeout(step,v-a.n<8?130:v<25?75:48)};
  setTimeout(step,900);
