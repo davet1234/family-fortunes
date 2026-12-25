@@ -185,13 +185,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hp{left:auto;right:calc(50% - var(--u)*49.5);height:calc(var(--u)*37);z-index:6;transform:translateY(110%);visibility:hidden}
 .hp.on{visibility:visible;animation:hup var(--t,2.6s) ease both}
 #hp-throw{z-index:auto;height:calc(var(--u)*36);bottom:calc(50% - var(--u)*19.6);right:calc(50% - var(--u)*47)}
+.hst.atr{left:auto;right:calc(50% - var(--u)*48);height:calc(var(--u)*39);animation-name:hir}
+@keyframes hir{from{transform:translateX(60%);opacity:0}to{transform:none;opacity:1}}
 @keyframes hin{from{transform:translateX(-60%);opacity:0}to{transform:none;opacity:1}}
 @keyframes hup{0%,100%{transform:translateY(110%)}14%{transform:translateY(-3%)}20%,84%{transform:none}}
 @media(prefers-reduced-motion:reduce){.hst{animation:none}.hp.on{animation:none;transform:none}}
 #s-title .lgo{left:calc(var(--u)*36)}#s-title .msg{left:calc(var(--u)*34)}#s-title .hst{height:calc(var(--u)*47);left:calc(50% - var(--u)*47)}
 .big-d>img{position:absolute;bottom:0;left:calc(var(--u)*-.4);height:calc(var(--u)*31)}
 #s-scores .hd{left:calc(var(--u)*34)}
-#s-win .hst{height:calc(var(--u)*46);left:calc(50% - var(--u)*47)}#s-win .troph{left:calc(var(--u)*27);bottom:calc(var(--u)*-1);height:calc(var(--u)*19)}#s-win #w-n{left:calc(var(--u)*36)}
+#s-win .hst{height:calc(var(--u)*46);left:calc(50% - var(--u)*47)}#s-win .troph{left:calc(var(--u)*27);bottom:calc(var(--u)*-1);height:calc(var(--u)*19)}#s-win #w-n{left:calc(var(--u)*34);right:calc(var(--u)*26.5)}#s-win .hst.atr{left:auto;height:calc(var(--u)*39);right:calc(50% - var(--u)*47)}
 .rows{position:absolute;left:calc(var(--u)*36);right:calc(var(--u)*2);top:calc(var(--u)*12);max-height:calc(var(--u)*40.5);display:grid;gap:calc(var(--u)*1*var(--k,1))}
 .rows span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rows div{box-shadow:0 0 0 calc(var(--u)*.2) rgba(60,30,15,.16);background:#fff;border-radius:calc(var(--u)*1.2);display:flex;justify-content:space-between;align-items:center;line-height:1.25;padding:calc(var(--u)*.4*var(--k,1)) calc(var(--u)*2.4);font-size:calc(var(--u)*3.2*var(--k,1))}
@@ -212,11 +214,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 <div class="scr" id="s-doors"><div class="hbg"></div><h2 class="rh">Pick a door</h2><div class="drs" id="drs"></div></div>
 <div class="scr" id="s-intro"><div class="big-d"><img data-h="point" alt=""><div id="i-d" class="lil"></div></div><div class="int"><h1 id="i-t"></h1><p id="i-r"></p><b id="i-p"></b></div></div>
 <div class="scr" id="s-q"><div class="bar"><h2 id="q-t"></h2><span id="q-n"></span><span class="pts" id="q-p"></span></div><div class="mn" id="q-m"></div></div>
-<div class="scr" id="s-scores"><img class="hst" data-h="thumb" alt=""><h2 class="hd">Scores so far</h2><div class="rows" id="rows"></div></div>
-<div class="scr" id="s-win"><div class="hbg"></div><h2 class="rh" style="font-size:calc(var(--u)*3.4)">Champions</h2><img class="hst" data-h="cheer" alt=""><img class="troph" src="art/trophy.webp" alt=""><h1 id="w-n"></h1></div>
+<div class="scr" id="s-scores"><img class="hst" data-h="apalm" alt=""><h2 class="hd">Scores so far</h2><div class="rows" id="rows"></div></div>
+<div class="scr" id="s-win"><div class="hbg"></div><h2 class="rh" style="font-size:calc(var(--u)*3.4)">Champions</h2><img class="hst" data-h="cheer" alt=""><img class="hst atr" data-h="atrophy" alt=""><h1 id="w-n"></h1></div>
 </div>
 <img class="hp" id="hp-throw" data-h="throw" alt=""><div class="stg" style="pointer-events:none"><div style="position:relative;width:calc(var(--u)*96);height:calc(var(--u)*53)"><div class="tms" id="tms"></div></div></div>
-<div class="clk" id="clk"></div><div class="lag" id="lag"></div><img class="hp" id="hp-watch" data-h="watch" alt="">
+<div class="clk" id="clk"></div><div class="lag" id="lag"></div><img class="hp" id="hp-watch" data-h="atime" alt="">
 <div class="go" id="go"><button id="go-b">Press OK to start</button><p>This turns on the sound and full screen</p></div>
 </section>
 

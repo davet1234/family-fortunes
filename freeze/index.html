@@ -118,6 +118,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hst{animation:hin .8s cubic-bezier(.2,1.2,.4,1) both}
 .hp{left:auto;right:calc(50% - var(--u)*49.5);height:calc(var(--u)*37);z-index:6;transform:translateY(110%);visibility:hidden}
 .hp.on{visibility:visible;animation:hup var(--t,2.6s) ease both}
+.hst.atr{left:auto;right:calc(50% - var(--u)*48);height:calc(var(--u)*32);animation-name:hir}
+@keyframes hir{from{transform:translateX(60%);opacity:0}to{transform:none;opacity:1}}
 @keyframes hin{from{transform:translateX(-60%);opacity:0}to{transform:none;opacity:1}}
 @keyframes hup{0%,100%{transform:translateY(110%)}14%{transform:translateY(-3%)}20%,84%{transform:none}}
 @media(prefers-reduced-motion:reduce){.hst{animation:none}.hp.on{animation:none;transform:none}}
@@ -162,12 +164,12 @@ button,input,select,textarea{font:inherit;color:inherit}
  <div class="tms" id="p-tms"></div>
 </div>
 <div class="scr" id="s-scores"><img class="hst" data-h="stool" alt=""><div class="h2">Scoreboard</div><div class="rows" id="sc-rows"></div></div>
-<div class="scr" id="s-pick"><img class="hst" data-h="card" alt=""><div class="h2" id="pk-h"></div><div class="opts" id="pk-o"></div></div>
-<div class="scr" id="s-win"><img class="hst" data-h="cheer" alt=""><div class="h2">Coolest heads in the house</div><div class="big" id="w-n"></div><img class="troph" src="art/trophy.webp" alt=""></div>
+<div class="scr" id="s-pick"><img class="hst" data-h="aenv" alt=""><div class="h2" id="pk-h"></div><div class="opts" id="pk-o"></div></div>
+<div class="scr" id="s-win"><img class="hst" data-h="cheer" alt=""><div class="h2">Coolest heads in the house</div><div class="big" id="w-n"></div><img class="hst atr" data-h="atrophy" alt=""></div>
 </div>
 <div class="clk" id="clk"></div>
 <div class="zero-o" id="zero"><svg viewBox="-50 -50 100 100" style="left:6%;top:8%"><use href="#flake"/></svg><svg viewBox="-50 -50 100 100" style="right:7%;bottom:9%"><use href="#flake"/></svg><img class="hst" data-h="cheer" alt=""><b>Absolute zero!</b></div>
-<div class="lag" id="lag"></div><img class="hp" id="hp-sorry" data-h="sorry" alt=""><img class="hp" id="hp-watch" data-h="watch" alt="">
+<div class="lag" id="lag"></div><img class="hp" id="hp-sorry" data-h="sorry" alt=""><img class="hp" id="hp-watch" data-h="atime" alt="">
 <div class="go" id="go"><button id="go-b">Press OK to start</button><p>This turns on the sound and full screen</p></div>
 </section>
 
@@ -466,7 +468,7 @@ function fitName(e,one){
 }
 function fitAll(){
  const r=$('sc-rows');if(r.offsetParent)shrink(r,()=>r.scrollHeight>r.clientHeight+1);
- const w=$('w-n');if(w.offsetParent)shrink(w,()=>w.scrollWidth>w.clientWidth+1||w.offsetHeight>w.offsetParent.clientHeight*.32);
+ const w=$('w-n');if(w.offsetParent)shrink(w,()=>w.scrollWidth>w.clientWidth+1||w.offsetHeight>w.offsetParent.clientHeight*.24);
  document.querySelectorAll('.many .tm span').forEach(e=>fitName(e,$('s-play').classList.contains('slim')));
 }
 function renderBoard(a){drawBoard(a);if(bs)fitAll()}

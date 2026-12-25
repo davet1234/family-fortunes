@@ -55,7 +55,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .vs{text-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.7)}
 .troph{position:absolute;left:calc(var(--u)*2);bottom:calc(var(--u)*2);height:calc(var(--u)*46);width:auto;animation:slidein 1s cubic-bezier(.2,1.25,.4,1) both;filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*1.5) rgba(0,0,0,.5))}
 #b-scores>.fh,#b-win>.fh{top:calc(var(--u)*7.6)}#b-scores .bigs{top:calc(var(--u)*17)}
-#b-win>.fh,#b-win>.ttl,#b-win>.wsc{left:calc(var(--u)*42);right:0}#b-win .fh{text-align:center;text-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.7)}#b-win .wsc{text-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.7)}
+#b-win>.fh,#b-win>.ttl,#b-win>.wsc{left:calc(var(--u)*34);right:calc(var(--u)*23)}#b-win .fh{text-align:center;white-space:nowrap;font-size:calc(var(--u)*6*var(--k,1));text-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.7)}#b-win .wsc{text-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.7)}
 @keyframes spin{to{transform:rotate(1turn)}}
 #v-board .stage{position:absolute;inset:0;display:grid;place-items:center}
 #v-board .scr{display:none;position:relative;width:calc(var(--u)*96);height:calc(var(--u)*54)}
@@ -109,6 +109,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .hst{animation:hin .8s cubic-bezier(.2,1.2,.4,1) both}
 .hp{left:auto;right:calc(50% - var(--u)*49.5);height:calc(var(--u)*37);z-index:6;transform:translateY(110%);visibility:hidden}
 .hp.on{visibility:visible;animation:hup var(--t,2.6s) ease both}
+.hst.atr{left:auto;right:calc(50% - var(--u)*48);height:calc(var(--u)*36);animation-name:hir}
+@keyframes hir{from{transform:translateX(60%);opacity:0}to{transform:none;opacity:1}}
 @keyframes hin{from{transform:translateX(-60%);opacity:0}to{transform:none;opacity:1}}
 @keyframes hup{0%,100%{transform:translateY(110%)}14%{transform:translateY(-3%)}20%,84%{transform:none}}
 @media(prefers-reduced-motion:reduce){.hst{animation:none}.hp.on{animation:none;transform:none}}
@@ -119,7 +121,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .bigs div{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*3);background:#030a28;border:calc(var(--u)*.5) solid var(--gold);border-radius:calc(var(--u)*2)}
 .bigs div{min-width:0}.bigs span{font-size:calc(var(--u)*5*var(--k,1));text-align:center;line-height:1.15;max-width:100%}
 .bigs b{max-width:100%;font-size:calc(var(--u)*14*var(--k,1));line-height:1;color:var(--gold);font-weight:400}
-#b-win .ttl{top:calc(var(--u)*16);height:calc(var(--u)*20);display:grid;place-items:center;font-size:calc(var(--u)*11);padding:0}#b-win .ttl.lng{font-size:calc(var(--u)*7.5)}
+#b-win .ttl{top:calc(var(--u)*16);height:calc(var(--u)*20);display:grid;place-items:center;font-size:calc(var(--u)*11*var(--k,1));padding:0;line-height:1.08}
 .wsc{position:absolute;left:0;right:0;top:calc(var(--u)*38);text-align:center;font-size:calc(var(--u)*5)}
 .wsc b{color:var(--gold);font-weight:400}
 .snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -165,13 +167,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   <div class="frame ff"><div class="fgrid" id="bf-grid"></div></div>
   <div class="ftot"><span id="bf-target"></span><span>Total</span><b id="bf-total">0</b></div>
  </div>
- <div class="scr" id="b-scores"><img class="hst" data-h="thumb" alt=""><div class="fh">Scores</div><div class="bigs"><div><span data-tn="0"></span><b data-ts="0"></b></div><div><span data-tn="1"></span><b data-ts="1"></b></div></div></div>
- <div class="scr" id="b-win"><div class="snow gold" id="snow2"></div><img class="hst" data-h="cheer" alt=""><img class="troph" src="art/trophy.webp" alt=""><div class="fh">The winners are</div><div class="ttl" id="bw-name"></div><div class="wsc"><b id="bw-score"></b> points</div></div>
+ <div class="scr" id="b-scores"><img class="hst" data-h="apalm" alt=""><div class="fh">Scores</div><div class="bigs"><div><span data-tn="0"></span><b data-ts="0"></b></div><div><span data-tn="1"></span><b data-ts="1"></b></div></div></div>
+ <div class="scr" id="b-win"><div class="snow gold" id="snow2"></div><img class="hst" data-h="cheer" alt=""><img class="hst atr" data-h="atrophy" alt=""><div class="fh">The winners are</div><div class="ttl" id="bw-name"></div><div class="wsc"><b id="bw-score"></b> points</div></div>
 </div>
 <div class="timer" id="b-timer"></div>
 <div class="xo" id="b-x"></div>
-<div class="rc h" id="b-rc"><img class="hst" data-h="card" alt="" id="rc-card"><img class="hst" data-h="point" alt="" id="rc-point"><img class="hst" data-h="podium" alt="" id="rc-podium"><img class="hst" data-h="cheer" alt="" id="rc-cheer" style="display:none"><img class="hst" data-h="sorry" alt="" id="rc-sorry" style="display:none"><b id="rc-t"></b><span id="rc-s" style="text-align:center"></span></div>
-<img class="hp" id="hp-sorry" data-h="sorry" alt=""><img class="hp" id="hp-watch" data-h="watch" alt="">
+<div class="rc h" id="b-rc"><img class="hst" data-h="card" alt="" id="rc-card"><img class="hst" data-h="point" alt="" id="rc-point"><img class="hst" data-h="podium" alt="" id="rc-podium"><img class="hst" data-h="cheer" alt="" id="rc-cheer" style="display:none"><img class="hst" data-h="aenv" alt="" id="rc-env" style="display:none"><img class="hst" data-h="sorry" alt="" id="rc-sorry" style="display:none"><b id="rc-t"></b><span id="rc-s" style="text-align:center"></span></div>
+<img class="hp" id="hp-sorry" data-h="sorry" alt=""><img class="hp" id="hp-watch" data-h="atime" alt="">
 <div class="lag" id="b-lag">Lost the host's phone – reconnecting…</div>
 <div class="bstart" id="b-start"><button id="b-go">Press OK to start</button><p>This turns on the sound and full screen</p></div>
 </section>
@@ -366,7 +368,7 @@ function onState(m){
 }
 function playFx(f){
  const t=f.type;
- if((t==='prize'||t==='missed')){S.ding();clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S[t]();card(t==='prize'?'Prize!':'Unlucky!',t==='prize'?'That\u2019s a prize-winning answer':'Nobody found the prize-winning answer',t==='prize'?'cheer':'sorry',t==='prize'?6500:4200)},t==='prize'?1100:1700)}else if(t==='x'){S.buzz();showX(f.n||1)}else if(t==='steal'){S.buzz();showX(3);clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S.sting();card('Steal!','One guess for the bank','point')},1700)}else if(t==='theme')S.themeOn(f.n===1);else if(t==='themestop')S.themeOff();else if(S[t]&&['ding','buzz','blip','dup','award','win','title','sting'].includes(t))S[t]();
+ if((t==='prize'||t==='missed')){S.ding();clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S[t]();card(t==='prize'?'Prize!':'Unlucky!',t==='prize'?'That\u2019s a prize-winning answer':'Nobody found the prize-winning answer',t==='prize'?'env':'sorry',t==='prize'?6500:4200)},t==='prize'?1100:1700)}else if(t==='x'){S.buzz();showX(f.n||1)}else if(t==='steal'){S.buzz();showX(3);clearTimeout(playFx.s);playFx.s=setTimeout(()=>{S.sting();card('Steal!','One guess for the bank','point')},1700)}else if(t==='theme')S.themeOn(f.n===1);else if(t==='themestop')S.themeOff();else if(S[t]&&['ding','buzz','blip','dup','award','win','title','sting'].includes(t))S[t]();
 }
 const WORDS=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 function roundCard(r){
@@ -374,7 +376,7 @@ function roundCard(r){
  card('Round '+(WORDS[n]||n),r.mult===2?'Double money':r.mult===3?'Triple money':'');
 }
 function card(t,s,h='card',ms=3200){
- const o=$('b-rc');$('rc-t').textContent=t;$('rc-s').textContent=s;o.classList.toggle('pz',h==='cheer'||h==='sorry');o.style.setProperty('--ms',ms+'ms');$('rc-t').fitted=$('rc-s').fitted=0;['card','point','podium','cheer','sorry'].forEach(k=>$('rc-'+k).style.display=k===h?'':'none');
+ const o=$('b-rc');$('rc-t').textContent=t;$('rc-s').textContent=s;o.classList.toggle('pz',h==='env'||h==='sorry');o.style.setProperty('--ms',ms+'ms');$('rc-t').fitted=$('rc-s').fitted=0;['card','point','podium','cheer','sorry','env'].forEach(k=>$('rc-'+k).style.display=k===h?'':'none');
  o.classList.add('on');fit($('rc-t'));if(!o.classList.contains('pz'))fit($('rc-s'));else $('rc-s').style.fontSize='';
  o.classList.remove('on');void o.offsetWidth;o.classList.add('on');
  clearTimeout(card.t);card.t=setTimeout(()=>o.classList.remove('on'),ms);
@@ -386,6 +388,7 @@ function showScr(id){document.querySelectorAll('#v-board .scr').forEach(e=>e.cla
 /* team names and scores shrink until they fit, long names on two lines */
 function shrink(e,over,min=.4){if(e.offsetParent)for(let k=1;k>=min;k-=.03){e.style.setProperty('--k',k.toFixed(2));if(!over())break}}
 function fitAll(){
+ {const f=document.querySelector('#b-win .fh');shrink(f,()=>f.scrollWidth>f.clientWidth);const e=$('bw-name');shrink(e,()=>e.scrollWidth>e.clientWidth||e.scrollHeight>e.clientHeight+1)}
  document.querySelectorAll('.bigs span').forEach(e=>shrink(e,()=>e.scrollWidth>e.clientWidth||e.offsetHeight>parseFloat(getComputedStyle(e).fontSize)*2.5));
  document.querySelectorAll('.bigs b').forEach(e=>shrink(e,()=>e.scrollWidth>e.clientWidth));
  document.querySelectorAll('.team span').forEach(e=>{const w=()=>e.scrollWidth>e.clientWidth;e.classList.remove('w2');shrink(e,w,.7);if(w()){e.classList.add('w2');shrink(e,()=>w()||e.offsetHeight>e.parentElement.clientHeight*.92)}});
@@ -400,7 +403,7 @@ function drawBoard(){
  const std=!s.title||s.title===ST0.title;$('bt-logo').style.display=std?'':'none';$('bt-title').textContent=std?'':s.title;
  if(s.round)renderRound(s.round);
  if(s.fast)renderFast(s.fast);
- const w=s.teams[+s.win]||s.teams[0];$('bw-name').textContent=w.name;$('bw-name').classList.toggle('lng',w.name.length>14);$('bw-score').textContent=w.score;
+ const w=s.teams[+s.win]||s.teams[0];$('bw-name').textContent=w.name;$('bw-score').textContent=w.score;
 }
 addEventListener('resize',()=>{if(view==='board'&&bs)fitAll()});document.fonts?.ready.then(()=>{if(view==='board'&&bs)fitAll()});
 /* host pictures load on the TV only */
