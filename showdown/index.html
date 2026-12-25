@@ -93,7 +93,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .team{position:absolute;top:calc(var(--u)*46);width:calc(var(--u)*32);height:calc(var(--u)*7.5);display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);padding:0 calc(var(--u)*.8) 0 calc(var(--u)*1.8);background:#030a28;border:calc(var(--u)*.4) solid var(--gold);border-radius:calc(var(--u)*1.2)}
 .team.l{left:calc(var(--u)*2)}.team.r{right:calc(var(--u)*2)}
 .team span{min-width:0;line-height:1.1;font-size:calc(var(--u)*3.4*var(--k,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.team .w2{white-space:normal}.team b{min-width:calc(var(--u)*10);height:calc(var(--u)*5.6);display:grid;place-items:center;background:#0b1f6e;border-radius:calc(var(--u)*.6);color:var(--gold);font-size:calc(var(--u)*4.6);font-weight:400}
+.team .w2{white-space:normal}body.set2 .ms-pub{display:none!important}.team b{min-width:calc(var(--u)*10);height:calc(var(--u)*5.6);display:grid;place-items:center;background:#0b1f6e;border-radius:calc(var(--u)*.6);color:var(--gold);font-size:calc(var(--u)*4.6);font-weight:400}
 .mult{position:absolute;left:50%;top:calc(var(--u)*47.6);transform:translateX(-50%);font-size:calc(var(--u)*3.4);color:var(--gold);white-space:nowrap}
 .fh{position:absolute;left:0;right:0;top:calc(var(--u)*1);text-align:center;font-size:calc(var(--u)*6);color:var(--gold);text-shadow:0 calc(var(--u)*.4) 0 #7a4b00}
 .frame.ff{top:calc(var(--u)*9.5);height:calc(var(--u)*34)}
@@ -270,15 +270,42 @@ const DEFAULT={rounds:[
  {q:'Name something you run out of over Christmas',mult:1,a:A('Milk 28|Batteries 21|Money 17|Patience 13|Sellotape 10|Loo roll 8')}
 ]};
 
+/* the second set of questions */
+const DEFAULT2={rounds:[
+ {q:'Name something you\u2019d never lend to a neighbour',mult:1,a:A('Your toothbrush 33|Your car 22|Money 16|Your underwear 12|Your other half 9|Your phone 6')},
+ {q:'Name something that goes missing just when you need it',mult:1,a:A('Keys 35|Phone 20|Glasses 15|TV remote 13|Scissors 9|A pen 6')},
+ {q:'Name a board game that ends in a row',mult:1,a:A('Monopoly 45|Cluedo 16|Scrabble 14|Trivial Pursuit 11|Risk 7|Pictionary 5')},
+ {q:'Name something people lie about',mult:1,a:A('Their age 34|Their weight 23|Money 14|How much they drink 12|Where they\u2019ve been 9|Being busy 6')},
+ {q:'Name something you\u2019d find in your nan\u2019s handbag',mult:1,a:A('Tissues 31|Mints 24|Purse 17|Glasses 11|Lipstick 8|Old receipts 6')},
+ {q:'Name something people do when they think nobody\u2019s watching',mult:1,a:A('Pick their nose 36|Sing 19|Dance 15|Eat 12|Talk to themselves 10|Fart 7')},
+ {q:'Name something people moan about on holiday',mult:1,a:A('The weather 30|The food 22|The hotel 17|Other tourists 12|The prices 10|Mosquitoes 7')},
+ {q:'Name something people leave until Christmas Eve',mult:1,a:A('Wrapping presents 35|Shopping 27|Peeling the veg 14|Cleaning the house 10|Packing 7|Defrosting the turkey 5')},
+ {q:'Name something you\u2019d hate to find in your bed',mult:2,a:A('A spider 34|Crumbs 20|A stranger 16|A snake 12|Toenails 9|The dog 6')},
+ {q:'Name something that makes you feel old',mult:2,a:A('Aching knees 28|Grandchildren 21|Today\u2019s music 18|Grey hair 14|Young doctors 10|New technology 7')},
+ {q:'Name something you shouldn\u2019t say to your mother-in-law',mult:2,a:A('\u201cHow old are you?\u201d 29|\u201cYou\u2019ve put on weight\u201d 23|\u201cWhen are you leaving?\u201d 20|\u201cMy mum\u2019s is better\u201d 14|\u201cCalm down\u201d 8|\u201cNo\u201d 5')},
+ {q:'Name something people only do at New Year',mult:3,a:A('Sing Auld Lang Syne 31|Make resolutions 27|Stay up till midnight 16|Kiss strangers 12|Set off fireworks 8|Join a gym 5')}
+],fast:[
+ {q:'Name a pizza topping',mult:1,a:A('Pepperoni 33|Mushrooms 21|Ham 16|Pineapple 13|Peppers 8|Olives 6')},
+ {q:'Name a room where family arguments start',mult:1,a:A('Kitchen 40|Living room 22|Bedroom 17|Bathroom 13|Dining room 6')},
+ {q:'Name an animal you wouldn\u2019t want to sit next to on a bus',mult:1,a:A('Skunk 28|Lion 22|Snake 18|Elephant 13|Pig 9|Gorilla 7')},
+ {q:'Name the last thing you do before you go to sleep',mult:1,a:A('Brush your teeth 36|Turn the light off 21|Read 14|Go to the toilet 12|Set the alarm 9|Check your phone 6')},
+ {q:'Name a biscuit to have with a cup of tea',mult:1,a:A('Digestive 31|Custard cream 19|Hobnob 17|Rich tea 14|Shortbread 9|Bourbon 8')}
+]};
+const SETS={1:DEFAULT,2:DEFAULT2};
+
 function norm(d){
  if(!d||!Array.isArray(d.rounds))return null;
  const fix=r=>({q:String(r?.q??''),mult:[1,2,3].includes(+r?.mult)?+r.mult:1,a:(Array.isArray(r?.a)?r.a:[]).slice(0,8).map(x=>({t:String(x?.t??''),p:Math.max(0,Math.min(999,parseInt(x?.p)||0))}))});
  return {rounds:d.rounds.map(fix),fast:(Array.isArray(d.fast)?d.fast:[]).slice(0,6).map(fix)};
 }
-function clean(d){const c=norm(d)||clone(DEFAULT);const f=r=>({...r,a:r.a.filter(x=>x.t.trim())});c.rounds=c.rounds.map(f).filter(r=>r.q.trim()||r.a.length);c.fast=c.fast.map(f).filter(r=>r.q.trim()||r.a.length);return c}
+function clean(d){const c=norm(d)||clone(SETS[set]);const f=r=>({...r,a:r.a.filter(x=>x.t.trim())});c.rounds=c.rounds.map(f).filter(r=>r.q.trim()||r.a.length);c.fast=c.fast.map(f).filter(r=>r.q.trim()||r.a.length);return c}
 /* a saved copy of the first built-in questions, never edited, gives way to the current ones */
 const fresh=d=>{if(!d)return d;const s=d.rounds.concat(d.fast).map(r=>r.q+'|'+r.a.map(x=>x.t+' '+x.p).join('|')).join('\n');let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h===449164997?null:d};
-let quiz=fresh(norm(LS.get('ff.quiz')))||clone(DEFAULT);
+/* each set is saved on its own, so changing one never touches the other. Set 1 is the one the Admin page publishes */
+let set=+LS.get('ff.set');if(!SETS[set])set=1;
+const qkey=n=>n===1?'ff.quiz':'ff.quiz'+n,dkey=n=>n===1?'ff.draft':'ff.draft'+n;
+const loadSet=n=>{const q=norm(LS.get(qkey(n)));return (n===1?fresh(q):q)||clone(SETS[n])};
+let quiz=loadSet(set);
 
 /* ---------- prize answers: a few prizes hide behind random answers, never the top one ---------- */
 const pz=Object.assign({on:true,n:4},LS.get('ff.prizes')||{});
@@ -462,11 +489,13 @@ function renderHost(){
  $('h-body').innerHTML=(htab==='teams'?'':linkCard())+(htab==='big'?hBig():htab==='teams'?hTeams():hGame());
 }
 function screens(){return `<div class="card"><h3>Theme tune</h3><div class="row"><button class="btn" data-act="theme" data-v="0">Play</button><button class="btn" data-act="theme" data-v="1">Loop (no intro)</button><button class="btn ghost" data-act="themestop">Stop</button></div></div><div class="card"><h3>TV screen</h3><div class="row"><button class="btn ${st.mode==='title'?'gold':''}" data-act="scr" data-v="title">Title</button><button class="btn ${st.mode==='scores'?'gold':''}" data-act="scr" data-v="scores">Scores</button></div><div class="row"><button class="btn ${st.mode==='win'&&st.win===0?'gold':''}" data-act="scr" data-v="win" data-t="0">${T(0)} win</button><button class="btn ${st.mode==='win'&&st.win===1?'gold':''}" data-act="scr" data-v="win" data-t="1">${T(1)} win</button></div></div>`}
+function setCard(){const mid=st.mode==='round'&&st.bank>0&&!st.awarded;
+ return `<div class="card"><h3>Questions</h3><div class="row">${Object.keys(SETS).map(n=>`<button class="btn ${+n===set?'gold':''}" data-act="set" data-v="${n}" ${mid&&+n!==set?'data-confirm="1"':''}>Set ${n}</button>`).join('')}</div><p class="cur">Set ${set} has ${quiz.rounds.length} rounds and ${quiz.fast.length} Big Money questions. Scores carry on when you switch. To start from 0, use New game under Teams.</p></div>`}
 function hGame(){
- const n=quiz.rounds.length;if(!n)return `<div class="card">No rounds yet. <a href="#edit">Add some questions</a>.</div>`+screens();
+ const n=quiz.rounds.length;if(!n)return `<div class="card">No rounds yet. <a href="#edit">Add some questions</a>.</div>`+setCard()+screens();
  st.ri=Math.max(0,Math.min(st.ri,n-1));
  const r=quiz.rounds[st.ri],live=st.mode==='round';
- return `<div class="card">
+ return (live?'':setCard())+`<div class="card">
  <div class="nav"><button class="btn sq" data-act="rgo" data-v="-1" ${st.ri<1?'disabled':''} aria-label="Previous round">◀</button><div class="rt">Round ${st.ri+1} of ${n}${r.mult>1?` <span class="tag">${r.mult===2?'Double':'Triple'}</span>`:''}</div><button class="btn sq" data-act="rgo" data-v="1" ${st.ri>=n-1?'disabled':''} aria-label="Next round">▶</button></div>
  ${bankWarn===st.rid&&st.bank>0&&!st.awarded?`<p class="dupn">Nobody has been given the ${st.bank} in the bank yet. Tap the arrow again to move on without it.</p>`:''}
  <p class="hq">${esc(r.q)}</p>
@@ -479,7 +508,7 @@ function hGame(){
  <div class="card"><h3>Wrong answers</h3><div class="row"><button class="btn red" data-act="x1">Single X</button><button class="btn red" data-act="strike">Strike ${st.strikes}/3</button><button class="btn ghost" data-act="unstrike" ${st.strikes?'':'disabled'}>Undo strike</button></div></div>
  <div class="card"><h3>Give the bank</h3>${st.awarded?`<button class="btn ghost wide" data-act="unaward">Undo: take ${st.last?.amt??0} back from ${T(st.last?.t??0)}</button>`:`<div class="row"><button class="btn gold" data-act="award" data-t="0">${st.bank} to ${T(0)}</button><button class="btn gold" data-act="award" data-t="1">${st.bank} to ${T(1)}</button></div>`}
  <p class="sc">${T(0)} <b>${st.teams[0].score}</b> · ${T(1)} <b>${st.teams[1].score}</b></p></div>
- ${screens()}`;
+ ${live?setCard():''}${screens()}`;
 }
 function hBig(){
  const f=st.fast,n=FASTN(),p=f.p,lab=['hidden on TV','answer showing','points showing'];
@@ -514,6 +543,9 @@ function act(a,d){
  const r=quiz.rounds[st.ri],f=st.fast;
  switch(a){
  case 'tab':htab=d.v;LS.set('ff.tab',htab);renderHost();scrollTo(0,0);return;
+ case 'set':{const n=+d.v;if(n===set||!SETS[n])return;const pl=LS.get('ff.place')||{},tg=f.target;pl[set]={ri:st.ri,gifts:st.gifts,fast:f};LS.set('ff.place',pl);
+  set=n;LS.set('ff.set',n);quiz=loadSet(n);loadDraft();const p=pl[n];st.ri=Math.max(0,Math.min(p?.ri||0,quiz.rounds.length-1));newRound();st.mode='title';st.timer=null;st.fast=p?.fast?.rows?p.fast:freshFast();st.fast.target=tg;
+  if(Array.isArray(p?.gifts)){st.gifts=p.gifts;regift()}else deal(true);bankWarn=null;dupNote={};return commit('title')}
  case 'rgo':if(st.mode==='round'&&st.bank>0&&!st.awarded&&bankWarn!==st.rid){bankWarn=st.rid;return renderHost()}
   st.ri=Math.max(0,Math.min(quiz.rounds.length-1,st.ri+(+d.v)));newRound();return commit('sting');
  case 'rshow':{const gr=gift();if(gr)gr.g.won=false}newRound();return commit('sting');
@@ -548,7 +580,7 @@ function act(a,d){
  case 'pzon':pz.on=!pz.on;LS.set('ff.prizes',pz);return commit();
  case 'pzn':pz.n=Math.max(1,Math.min(10,pz.n+(+d.v)));LS.set('ff.prizes',pz);deal(false);return commit();
  case 'sc':st.teams[+d.t].score+=(+d.v);return commit();
- case 'reset':st.teams.forEach(t=>t.score=0);st.ri=0;deal(true);newRound();st.mode='title';st.timer=null;st.fast=Object.assign(freshFast(),{target:f.target});return commit('title');
+ case 'reset':LS.del('ff.place');st.teams.forEach(t=>t.score=0);st.ri=0;deal(true);newRound();st.mode='title';st.timer=null;st.fast=Object.assign(freshFast(),{target:f.target});return commit('title');
  }
 }
 $('v-host').addEventListener('input',e=>{
@@ -558,11 +590,13 @@ $('v-host').addEventListener('input',e=>{
 });
 
 /* ---------- question editor ---------- */
-let draft=fresh(norm(LS.get('ff.draft'))),dirty=!!draft;if(!draft)draft=clone(quiz);
+let draft,dirty;
+function loadDraft(){draft=norm(LS.get(dkey(set)));if(set===1)draft=fresh(draft);dirty=!!draft;if(!draft)draft=clone(quiz);document.body.classList.toggle('set2',set!==1)}
+loadDraft();
 const tot=r=>r.a.reduce((s,x)=>s+(+x.p||0),0);
 function estat(t){$('e-stat').textContent=t}
 function savebar(){const b=$('e-save');b.disabled=!dirty;b.textContent=dirty?'Save changes':'Saved'}
-function touch(){dirty=true;LS.set('ff.draft',draft);savebar();estat('Not saved yet')}
+function touch(){dirty=true;LS.set(dkey(set),draft);savebar();estat('Not saved yet')}
 function ecard(r,i,k){
  const L=k==='r'?draft.rounds:draft.fast;
  return `<div class="card ec" data-k="${k}" data-i="${i}">
@@ -575,7 +609,7 @@ function ecard(r,i,k){
 }
 function renderEdit(){
  if(view!=='edit')return;
- $('e-body').innerHTML=`<p class="note"><b>Save keeps your changes on this device.</b> To change them for everyone, publish them from the Admin page.</p><p class="note">The built-in answers are made-up guesses, not a real survey. Swap in your own results if you can. Points are the number of people who gave that answer. Up to 8 answers per question.</p>
+ $('e-body').innerHTML=`<p class="note"><b>You\u2019re editing Set ${set}.</b> To edit the other set, switch to it on the controller first.</p><p class="note"><b>Save keeps your changes on this device.</b> ${set===1?'To change them for everyone, publish them from the Admin page.':'Only Set 1 can be published to other devices.'}</p><p class="note">The built-in answers are made-up guesses, not a real survey. Swap in your own results if you can. Points are the number of people who gave that answer. Up to 8 answers per question.</p>
  <h2>Main rounds</h2>${draft.rounds.map((r,i)=>ecard(r,i,'r')).join('')}
  <button class="btn wide" data-act="eadd" data-k="r">+ Add a round</button>
  <h2>Big Money questions</h2><p class="note">Up to 6. Both players answer all of them.</p>${draft.fast.map((r,i)=>ecard(r,i,'f')).join('')}
@@ -592,7 +626,7 @@ function edInput(e){
 }
 $('v-edit').addEventListener('input',edInput);$('v-edit').addEventListener('change',e=>{if(e.target.tagName==='SELECT')edInput(e)});
 async function save(){
- quiz=clean(draft);draft=clone(quiz);dirty=false;LS.set('ff.quiz',quiz);LS.del('ff.draft');regift();
+ quiz=clean(draft);draft=clone(quiz);dirty=false;LS.set(qkey(set),quiz);LS.del(dkey(set));regift();
  estat('Saved on this device');renderEdit();
  send();
 }
@@ -610,7 +644,7 @@ function eact(a,d,b){
  case 'edel':L.splice(i,1);break;
  case 'ecopy':try{navigator.clipboard.writeText(JSON.stringify(draft)).then(()=>estat('Copied'),()=>estat('Couldn\u2019t copy – select the text and copy it'))}catch(e){estat('Couldn\u2019t copy – select the text and copy it')}return;
  case 'eload':{let x=null;try{x=norm(JSON.parse($('e-json').value))}catch(e){}if(!x){estat('That text isn\u2019t valid question data');return}draft=x;break}
- case 'erestore':draft=clone(DEFAULT);break;
+ case 'erestore':draft=clone(SETS[set]);break;
  default:return;
  }
  touch();renderEdit();if(focus){const el=$(focus);if(el){el.focus();el.scrollIntoView({block:'center'})}}
@@ -747,8 +781,8 @@ if(gmAt){
 route();
 /* master question list: see master.js */
 if(gmAt){
- window.MasterGame={game:gmAt,view:()=>view,get:()=>quiz,save:()=>save(),unsaved:()=>dirty,playing:()=>st.mode!=='title',
-  set(d){const n=norm(d);if(!n)return false;quiz=n;draft=clone(n);dirty=false;LS.set('ff.quiz',n);LS.del('ff.draft');regift();renderEdit();renderHost();send();return true}};
+ window.MasterGame={game:gmAt,view:()=>view,get:()=>set===1?quiz:loadSet(1),save:()=>save(),unsaved:()=>set===1?dirty:!!LS.get('ff.draft'),playing:()=>st.mode!=='title',
+  set(d){const n=norm(d);if(!n)return false;if(set!==1){LS.set('ff.quiz',n);LS.del('ff.draft');return true}quiz=n;draft=clone(n);dirty=false;LS.set('ff.quiz',n);LS.del('ff.draft');regift();renderEdit();renderHost();send();return true}};
  const s=document.createElement('script');s.src='../master.js';document.body.append(s);
 }
 }
